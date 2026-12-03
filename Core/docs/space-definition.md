@@ -117,6 +117,12 @@ The generated `opencode.jsonc` contains:
 
 Selected agents and commands are projected as relative symlinks under `.opencode/agents/` and `.opencode/commands/`. Generated directories are replaced only when they carry the Harnessia ownership marker.
 
+### Session skill inventory
+
+Open the prepared Space directory as the OpenCode session location. A local Core plugin adds one inventory notice to the inbox of each new top-level session. The notice identifies the Instance and Space and groups the effective skill IDs by logical Source, with a separate `custom` group for Space skills. An empty selection reports zero. The list describes the prepared selection, including manual-invocation skills; it is not an execution log. Reprepare after changing the selection.
+
+The notice is submitted with `resume: false`. Clients that do not display queued messages immediately may show it when the session first runs. Resuming a session does not generate another notice.
+
 ## Claude Code projection
 
 `CLAUDE.md` imports the effective instruction files in canonical order. `.claude/skills/` contains one relative directory link per effective skill. Generated settings enable strict sandbox behavior, deny MCP tools and exclude instruction discovery beneath each recognized working link and its resolved target.

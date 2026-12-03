@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..space import (
@@ -16,6 +16,7 @@ class Skill:
     id: str
     directory: Path
     description: str
+    source: str = "custom"
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ def resolve_imported_skills(
                 f"duplicate imported skill ID '{skill.id}': {previous} and "
                 f"{skill.directory}"
             )
-        imported[skill.id] = skill
+        imported[skill.id] = replace(skill, source=reference.source.as_posix())
         catalog = resolved_target.parent
         if catalog not in catalogs:
             catalogs.append(catalog)

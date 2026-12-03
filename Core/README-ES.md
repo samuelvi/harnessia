@@ -82,6 +82,8 @@ INSTANCE=Default INSTANCE_PATH="$HOME/Harnessia/Default" SPACE=atlas \
 
 Para usar un Space, abre directamente su directorio en OpenCode o Claude Code. Harnessia no proporciona ni necesita un launcher.
 
+En OpenCode, cada sesión principal nueva recibe el [inventario de skills del Space](docs/space-definition.md#session-skill-inventory): el nombre del Space, el número de skills seleccionadas y sus identificadores agrupados por Source. Abrir la sesión no invoca esas skills ni inicia una llamada al modelo.
+
 ## Comandos habituales
 
 | Qué quieres hacer | Comando |

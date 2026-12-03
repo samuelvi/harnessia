@@ -25,6 +25,25 @@ def _relative(path: Path, directory: Path) -> str:
     return Path(os.path.relpath(path, directory)).as_posix()
 
 
+def _session_inventory(space: EffectiveSpace) -> dict[str, object]:
+    groups: dict[str, list[str]] = {}
+    for skill in space.skills.skills:
+        groups.setdefault(skill.source, []).append(skill.id)
+    definition = space.definition
+    lines = [
+        f"Space: {definition.instance.id}/{definition.id} · "
+        f"Skills disponibles: {len(space.skills.skills)}"
+    ]
+    lines.extend(
+        f"{source}: {', '.join(sorted(ids))}" for source, ids in sorted(groups.items())
+    )
+    plugin = definition.core.directory / "plugins/space-inventory"
+    return {
+        "package": _relative(plugin, definition.directory),
+        "options": {"directory": str(definition.directory), "notice": "\n".join(lines)},
+    }
+
+
 def render_opencode(
     space: EffectiveSpace,
 ) -> dict[str, object]:
@@ -48,6 +67,7 @@ def render_opencode(
     )
     return {
         "$schema": "https://opencode.ai/config.json",
+        "plugins": [_session_inventory(space)],
         "instructions": [path.as_posix() for path in space.context_paths],
         "skills": [
             _relative(catalog, space.definition.directory)
