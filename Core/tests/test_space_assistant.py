@@ -34,16 +34,16 @@ class SpaceAssistantTest(unittest.TestCase):
         self.space = self.instance.spaces / "atlas"
         self.core.directory.mkdir()
         self.space.mkdir(parents=True)
-        self.instance.sources.mkdir()
+        self.instance.repositories.mkdir()
         (self.core.directory / "SOUL.md").write_text("# Core soul\n")
         (self.instance.directory / "INSTRUCTIONS.md").write_text(
             "# Instance instructions\n"
         )
-        (self.core.directory / "SOURCES.yaml").write_text(
-            "version: 2\nsources: []\n"
+        (self.core.directory / "REPOSITORIES.yaml").write_text(
+            "version: 2\nrepositories: []\n"
         )
-        (self.instance.directory / "SOURCES.yaml").write_text(
-            "version: 2\nsources: []\n"
+        (self.instance.directory / "REPOSITORIES.yaml").write_text(
+            "version: 2\nrepositories: []\n"
         )
         (self.space / "SPACE.md").write_text(
             "---\nversion: 2\nskills: []\n---\n\n# Atlas\n"
@@ -54,7 +54,7 @@ class SpaceAssistantTest(unittest.TestCase):
         agent.parent.mkdir(parents=True)
         agent.write_text("fixture\n")
         write_skill(
-            self.core.sources / "shared/skills/design",
+            self.core.repositories / "shared/skills/design",
             "design",
             "Design systems",
         )

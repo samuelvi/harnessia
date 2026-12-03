@@ -23,7 +23,7 @@ class SourceUpdateTest(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         self.seed = self.root / "seed"
         self.remote = self.root / "remote.git"
-        self.source = self.root / "sources/example"
+        self.source = self.root / "repositories/example"
         self.seed.mkdir(parents=True)
         git(self.seed, "init", "-b", "main")
         git(self.seed, "config", "user.name", "Harnessia Test")
@@ -44,7 +44,7 @@ class SourceUpdateTest(unittest.TestCase):
             check=True,
             capture_output=True,
         )
-        (self.root / "sources/unversioned").mkdir(parents=True)
+        (self.root / "repositories/unversioned").mkdir(parents=True)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -85,7 +85,7 @@ class SourceUpdateTest(unittest.TestCase):
         self.assertEqual((self.source / "README.md").read_text(), "two\n")
 
     def test_pull_preflights_every_source_before_updating_any(self):
-        second = self.root / "sources/second"
+        second = self.root / "repositories/second"
         second.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["git", "clone", "-b", "main", str(self.remote), str(second)],

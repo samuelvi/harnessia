@@ -1,5 +1,5 @@
 .PHONY: prepare prepare-core prepare-instance prepare-all instance-create instance-attach instance-list space-create space-attach space-configure check \
-	sources-clone sources-check sources-status sources-fetch sources-pull sources-reconcile test verify
+	repositories-clone repositories-check repositories-status repositories-fetch repositories-pull repositories-reconcile test verify
 
 ENGINE = PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with 'PyYAML>=6,<7' python -m app
 
@@ -44,28 +44,28 @@ space-configure:
 check:
 	@if [ -n "$(INSTANCE)" ]; then $(ENGINE) check --instance "$(INSTANCE)"; else $(ENGINE) check; fi
 
-sources-clone:
-	@if [ -n "$(INSTANCE)" ]; then $(ENGINE) sources-clone --instance "$(INSTANCE)"; else $(ENGINE) sources-clone; fi
+repositories-clone:
+	@if [ -n "$(INSTANCE)" ]; then $(ENGINE) repositories-clone --instance "$(INSTANCE)"; else $(ENGINE) repositories-clone; fi
 
-sources-check:
-	@$(ENGINE) sources-check
+repositories-check:
+	@$(ENGINE) repositories-check
 
-sources-status:
-	@$(ENGINE) sources-status
+repositories-status:
+	@$(ENGINE) repositories-status
 
-sources-fetch:
-	@$(ENGINE) sources-fetch
+repositories-fetch:
+	@$(ENGINE) repositories-fetch
 
-sources-pull:
-	@$(ENGINE) sources-pull
+repositories-pull:
+	@$(ENGINE) repositories-pull
 
-sources-reconcile:
-	@$(ENGINE) sources-reconcile
+repositories-reconcile:
+	@$(ENGINE) repositories-reconcile
 
 test:
 	@PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with 'PyYAML>=6,<7' python -m unittest discover -s tests
 
 verify:
 	@$(MAKE) --no-print-directory test
-	@$(MAKE) --no-print-directory sources-check
+	@$(MAKE) --no-print-directory repositories-check
 	@$(MAKE) --no-print-directory check

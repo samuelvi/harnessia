@@ -123,14 +123,14 @@ def _pull_candidate(repository: SourceRepository) -> _PullCandidate:
 def _write_pull_log(root: Path, candidates: tuple[_PullCandidate, ...]) -> Path:
     now = datetime.now(timezone.utc)
     path = root / "logs" / (
-        f"{now.strftime('%Y-%m-%dT%H%M%S.%fZ')}-sources-pull.json"
+        f"{now.strftime('%Y-%m-%dT%H%M%S.%fZ')}-repositories-pull.json"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
             {
                 "created_at": now.isoformat().replace("+00:00", "Z"),
-                "sources": [
+                "repositories": [
                     {
                         "source": candidate.source.source.as_posix(),
                         "branch": candidate.branch,
@@ -208,7 +208,7 @@ def render_fetch_result(result: FetchResult) -> str:
             "Skipped unversioned Sources: "
             + ", ".join(source.as_posix() for source in result.skipped)
         )
-    lines.append("Run `make sources-status` before `make sources-pull`.")
+    lines.append("Run `make repositories-status` before `make repositories-pull`.")
     return "\n".join(lines)
 
 
@@ -228,5 +228,5 @@ def render_pull_result(result: PullResult) -> str:
             + ", ".join(source.as_posix() for source in result.skipped)
         )
     lines.append(f"Recovery log: {result.log}")
-    lines.append("Run `make sources-reconcile` to validate Spaces and update pins.")
+    lines.append("Run `make repositories-reconcile` to validate Spaces and update pins.")
     return "\n".join(lines)

@@ -65,14 +65,19 @@ def render_opencode(
         }
         for server_id in space.definition.mcp_servers
     )
+    # Mixed catalogs can contain unselected siblings with an allowed ID.
+    # The paired Claude projection already links the exact effective selection.
+    catalogs = space.skills.catalog_roots
+    skill_paths = (
+        [".claude/skills"]
+        if len(catalogs) > 1
+        else [_relative(path, space.definition.directory) for path in catalogs]
+    )
     return {
         "$schema": "https://opencode.ai/config.json",
         "plugins": [_session_inventory(space)],
         "instructions": [path.as_posix() for path in space.context_paths],
-        "skills": [
-            _relative(catalog, space.definition.directory)
-            for catalog in space.skills.catalog_roots
-        ],
+        "skills": skill_paths,
         "permissions": permissions,
         "policies": policies,
     }

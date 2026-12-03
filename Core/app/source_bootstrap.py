@@ -17,8 +17,8 @@ from .source_git import git_result, git_sources, run_git
 from .space import HarnessiaError, PORTABLE_ID
 
 
-MANIFEST_NAME = "SOURCES.yaml"
-MANIFEST_FIELDS = {"version", "sources"}
+MANIFEST_NAME = "REPOSITORIES.yaml"
+MANIFEST_FIELDS = {"version", "repositories"}
 SOURCE_FIELDS = {"id", "url", "branch", "revision"}
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 
@@ -103,13 +103,13 @@ def _load_source_manifest(
     _exact_fields(data, MANIFEST_FIELDS, str(path))
     if data["version"] != 2:
         raise HarnessiaError(f"{path}: version must be 2")
-    if not isinstance(data["sources"], list):
-        raise HarnessiaError(f"{path}: sources must be a list")
+    if not isinstance(data["repositories"], list):
+        raise HarnessiaError(f"{path}: repositories must be a list")
 
     specs = []
     seen = set()
-    for index, raw in enumerate(data["sources"]):
-        label = f"{path}: sources[{index}]"
+    for index, raw in enumerate(data["repositories"]):
+        label = f"{path}: repositories[{index}]"
         source = _mapping(raw, label)
         _exact_fields(source, SOURCE_FIELDS, label)
         source_id = _text(source["id"], f"{label}.id")
@@ -148,16 +148,16 @@ def load_source_manifest(root: Path) -> tuple[SourceSpec, ...]:
     root = root.resolve()
     core = CoreLayout.at(root)
     return _load_source_manifest(
-        core.source_manifest,
-        catalog_root=core.sources,
+        core.repository_manifest,
+        catalog_root=core.repositories,
         scope="core",
     )
 
 
 def load_instance_source_manifest(instance: InstanceLayout) -> tuple[SourceSpec, ...]:
     return _load_source_manifest(
-        instance.source_manifest,
-        catalog_root=instance.sources,
+        instance.repository_manifest,
+        catalog_root=instance.repositories,
         scope=f"instance/{instance.id}",
     )
 
@@ -354,7 +354,7 @@ def _inventory_errors(root: Path, specs: tuple[SourceSpec, ...]) -> tuple[Path, 
     )
     if unlisted:
         raise HarnessiaError(
-            "Git Sources missing from SOURCES.yaml:\n"
+            "Git Sources missing from REPOSITORIES.yaml:\n"
             + "\n".join(path.as_posix() for path in unlisted)
         )
     return unversioned
@@ -402,7 +402,7 @@ def _write_manifests(specs: tuple[SourceSpec, ...]) -> None:
                 for spec in manifest_specs
             ]
             content = yaml.safe_dump(
-                {"version": 2, "sources": sources}, sort_keys=False
+                {"version": 2, "repositories": sources}, sort_keys=False
             )
             temporary = path.parent / f".{path.name}-reconcile-{uuid4().hex}"
             temporary.write_text(content)
@@ -481,7 +481,7 @@ def reconcile_sources(root: Path) -> ReconcileResult:
 def render_clone_result(result: CloneResult) -> str:
     return (
         f"Cloned {len(result.cloned)} Sources; "
-        f"{len(result.current)} existing Sources already matched SOURCES.yaml."
+        f"{len(result.current)} existing Sources already matched REPOSITORIES.yaml."
     )
 
 

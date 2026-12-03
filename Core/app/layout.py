@@ -23,12 +23,12 @@ class CoreLayout:
         return self.directory / "logs"
 
     @property
-    def sources(self) -> Path:
-        return self.directory / "sources"
+    def repositories(self) -> Path:
+        return self.directory / "repositories"
 
     @property
-    def source_manifest(self) -> Path:
-        return self.directory / "SOURCES.yaml"
+    def repository_manifest(self) -> Path:
+        return self.directory / "REPOSITORIES.yaml"
 
 
 @dataclass(frozen=True)
@@ -43,12 +43,12 @@ class InstanceLayout:
         return cls(id=instance_id, directory=resolved, spaces=resolved / "spaces")
 
     @property
-    def sources(self) -> Path:
-        return self.directory / "sources"
+    def repositories(self) -> Path:
+        return self.directory / "repositories"
 
     @property
-    def source_manifest(self) -> Path:
-        return self.directory / "SOURCES.yaml"
+    def repository_manifest(self) -> Path:
+        return self.directory / "REPOSITORIES.yaml"
 
     @property
     def local_state(self) -> Path:

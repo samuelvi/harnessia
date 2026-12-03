@@ -8,6 +8,8 @@ The first Core and Instance split left Source identity encoded as a five-part ph
 
 Filesystem discovery alone cannot describe a missing expected Git Source or recreate its remote and revision. Definitions still need a stable identifier, while manifests need reproducibility metadata.
 
+**Storage update (2026-11-28):** The logical ownership decision stands. The original physical paths and manifest names below have been superseded by the [current design](../DESIGN.md).
+
 ## Decision
 
 Definitions identify Sources as `core/<source-id>` or `instance/<source-id>`.

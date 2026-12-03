@@ -17,7 +17,7 @@ Capabilities stay in their original Sources. Harnessia links to them instead of 
 | **Core** | The central Harnessia project in `Core/`. It contains the engine, shared context, shared Sources and documentation. |
 | **Instance** | A local container for related Spaces, Sources and optional shared configuration and context. It can live anywhere and need not be a Git repository. |
 | **Space** | A purpose-specific AI collaboration environment inside an Instance. Open it directly in the AI client. |
-| **Project Workspace** | An optional directory inside a Space for one project or initiative, such as `work/<project-id>/`. |
+| **Project Workspace** | An optional directory inside a Space for one project or initiative, such as `projects/<project-id>/`. |
 | **Source** | A repository or maintained directory that provides reusable AI capabilities. Core or one Instance owns it. |
 | **Capability** | A reusable skill, agent or command selected from a Source without copying it. |
 | **Definition** | The client-agnostic capability selection: `HARNESSIA.md` for Core or `SPACE.md` for a Space. |
@@ -66,7 +66,7 @@ The configuration section explains each value:
 The script is fail-closed and performs the following sequence:
 
 - If the Instance directory is absent, `instance-create` creates its minimum structure and registers it. If the directory already exists, `instance-attach` validates and registers it without recreating it. An existing directory must already be a valid Instance.
-- `sources-clone INSTANCE=<id>` installs missing pinned Sources from Core and the selected Instance so the curator can consider their skills.
+- `repositories-clone INSTANCE=<id>` installs missing pinned Sources from Core and the selected Instance so the curator can consider their skills.
 - If the Space path is absent, `space-create` creates and prepares it. A regular directory without `SPACE.md` is initialized by `space-attach`, which adds only missing Harnessia files and preserves all prior content. A path with a regular `SPACE.md` is already initialized and creation is skipped. Other collisions are preserved and reported.
 - `space-configure` requires the registered Instance and existing Space. It opens the curator, recommends skills and purpose-specific MCP servers, applies only an explicitly approved selection and prepares both client projections. It can recommend missing servers but never installs or authenticates them.
 - `check` finishes with a read-only validation of the target Instance.
@@ -120,30 +120,30 @@ For the usual whole-system regeneration, use `make prepare-all`; it always valid
 
 ## Source maintenance
 
-Core and each Instance own their Sources. Reproducible Git Sources are pinned in the owner's `SOURCES.yaml`; local unversioned Sources may also exist but cannot be restored by `sources-clone`.
+Core and each Instance keep capability Sources under `repositories/<source-id>/`. Reproducible Git checkouts are pinned in the `repositories` list of the owner's `REPOSITORIES.yaml`; local unversioned directories cannot be restored by `repositories-clone`. Definitions keep their logical `source: core/<id>` or `source: instance/<id>` selections.
 
 | Task | Command |
 | --- | --- |
-| Clone missing pinned Sources | `make sources-clone [INSTANCE=<id>]` |
-| Validate Sources and everything that uses them | `make sources-check` |
-| Show local and known upstream changes | `make sources-status` |
-| Fetch remotes without changing worktrees | `make sources-fetch` |
-| Fast-forward the reviewed revisions | `make sources-pull` |
-| Validate, prepare and record changed revisions | `make sources-reconcile` |
+| Clone missing pinned Sources | `make repositories-clone [INSTANCE=<id>]` |
+| Validate Sources and everything that uses them | `make repositories-check` |
+| Show local and known upstream changes | `make repositories-status` |
+| Fetch remotes without changing worktrees | `make repositories-fetch` |
+| Fast-forward the reviewed revisions | `make repositories-pull` |
+| Validate, prepare and record changed revisions | `make repositories-reconcile` |
 
 With `INSTANCE=<id>`, cloning is limited to Core and that registered Instance. Without it, cloning includes all registered Instances. The other Source commands operate across all registered owners.
 
 The update flow is explicit:
 
 ```sh
-make sources-fetch
-make sources-status
-make sources-pull
-make sources-reconcile
+make repositories-fetch
+make repositories-status
+make repositories-pull
+make repositories-reconcile
 make verify
 ```
 
-`sources-pull` stops before changing anything if a Source is dirty, detached, divergent or missing its upstream. Harnessia never resets or discards Source work.
+`repositories-pull` stops before changing anything if a Source is dirty, detached, divergent or missing its upstream. Harnessia never resets or discards Source work.
 
 Core selects Vercel's `find-skills` for ecosystem retrieval and Codesigils' `skill-discovery` for evidence-based candidate inspection. These capabilities support future maintenance conversations; they do not extend the local-only `space-configure` curator. The [repository instructions](AGENTS.md#skill-discovery) keep discovery separate from installation and require approved additions to follow the pinned Source lifecycle. Installing a Source does not activate all its skills or its plugin integrations; each Consumer selects only its declared capabilities.
 
@@ -151,11 +151,18 @@ Pinned Core Sources also include Docker's `docker-skills` and Microsoft's `micro
 
 Google Chrome's `googlechrome-modern-web-guidance` Source provides `skills/modern-web-guidance` for modern HTML, CSS, browser APIs, accessibility and compatibility. Consumers select it independently. Its local guides follow the Source pin; its npm CLI does not, and downloading or executing a reviewed runtime requires separate approval.
 
+Core's catalog includes all 15 Metaswarm skills. Maintenance sessions select 14 alongside Matt Pocock's `handoff`. If a proposed selection includes both versions of `handoff`, [choose one](docs/core-definition.md#handoff-selection); Matt's is the default.
+
 ## What a Space contains
 
 An Instance may keep its collaboration rules in its own `INSTRUCTIONS.md`. Only that Instance's Spaces inherit them. The curator reads those rules when present; skill and MCP selections still require exact approval. New Spaces start with empty selections until configured.
 
-A Space is separate from the projects it supports. `SOUL.md` records explicit durable collaboration preferences, `INSTRUCTIONS.md` defines operational rules and `SPACE.md` selects capabilities from `core/<source-id>` and `instance/<source-id>`. Optional [working links](docs/space-definition.md#working-links) connect external projects and documentation.
+A Space lives at `<instance>/spaces/<space-id>/`. `SOUL.md` records durable collaboration preferences, `INSTRUCTIONS.md` defines operational rules and `SPACE.md` selects capabilities. Creating or attaching a Space creates two ordinary directories:
+
+- `resources/` holds [symbolic links](docs/space-definition.md#working-links) to external projects and documentation. Use the exact target directory name (`resources/ClientAPI → /external/ClientAPI`) unless the owning Instance defines an alias for that target.
+- `projects/` holds the Space's own work: one subdirectory per initiative, conversation or task. A local project may keep original inputs, drafts and outputs under `docs/{sources,wip,deliverables}/`; `projects/default/` can hold a sole project or shared material.
+
+**Upgrading an existing installation:** back up local configuration and links. From `Core/`, run `uv run --no-project --with 'PyYAML>=6,<7' python -m app.migrate_layout --instance /path/to/instance` to preview; repeat `--instance` for each owner, including unregistered ones. Run the same command with `--apply` to move the catalogs and links. Update local scripts and navigation to the printed paths, then run `make prepare-all` and `make verify`. Prepare unregistered Spaces using their local procedure.
 
 Harnessia resolves active context from lowest to highest priority: Core SOUL, optional Instance SOUL, Space SOUL, optional Instance instructions, Space instructions and optional Space memory. Core maintenance rules in `AGENTS.md` are not inherited by Spaces. Ordering does not enforce semantic conflict resolution or runtime permissions. A Space SOUL is a maintained regular file that may start empty; Harnessia never rewrites it, and an AI client should update it only when the user explicitly requests a durable preference.
 

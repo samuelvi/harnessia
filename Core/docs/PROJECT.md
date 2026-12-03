@@ -2,9 +2,53 @@
 
 Status: initial implementation and operational acceptance completed on 2026-10-26. This file preserves dated Core delivery observations; the [README](../README.md), [current design](DESIGN.md), [Core Definition](core-definition.md) and [Space Definition](space-definition.md) references describe current behavior. Historical Instance and Consumer counts are acceptance measurements, not a current installation inventory. Instance-owned configuration and project evidence remain outside Core.
 
+## Source refresh and Metaswarm Space selections — 2026-12-03 (UTC)
+
+Of the 37 existing Git checkouts reviewed across Core and two local Instances, 18 advanced by fast-forward, 18 already matched their remote branches, and BMAD retained `61e01f82644c4bb533750cfa0d6d61ab61d2cc9b` because its remote history diverged. The two BMAD selections remain valid at that pin. The remote revision `6f79ae32` retains both IDs under `skills/core-tools/bmad-deep-recon` and `skills/method/bmad-agent-analyst`; those paths are for a future migration, not the current Definition.
+
+The approved 94 Metaswarm references were added to 23 Spaces with Matt Pocock selections. No Metaswarm `handoff` was added. One Space required an Instance-owned Metaswarm checkout at the same pin. Exact selections and both client projections were checked across all 24 local Spaces; Instance registration was unchanged. `make verify` passed (178 tests). This records configuration checks, not execution of imported workflows.
+
+## Metaswarm skills — 2026-12-02 (UTC)
+
+Core added the [Metaswarm revision](https://github.com/dsifry/metaswarm/tree/1ca18ad49e9c056e44694ff7570a2f6baded26bc) to its catalog and prepared both clients with 14 Metaswarm skills and Matt Pocock's `handoff`. Both handoff providers remain selectable. A regression test prepared a mixed-source Space with each choice and checked the resulting client targets. `make verify` passed: 178 tests, 28 pinned Sources, Core and 18 registered Spaces. The checks cover selection and generated configuration; they did not execute Metaswarm workflows.
+
+## Repository and Space resource layout — 2026-11-28
+
+Core and Instance capability catalogs moved to `repositories/`. Each Space has
+`resources/` for target-named external links and `projects/` for local work.
+The migration preserved manifest pins and verified the directory identity of
+all 37 previous bindings, including two duplicate aliases, across 23 Spaces.
+Both client projections were regenerated for Core and all 23 Spaces without
+changing Instance registration. A second migration preview reported no changes.
+`make verify` passed with 176 Core tests; all 12 local inventory tests passed.
+
+## Infrastructure and CI Sources — 2026-11-27
+
+Two explicitly approved repositories were added to Core's [Source manifest](../REPOSITORIES.yaml) for selective use by an Instance-owned infrastructure and code Space:
+
+- `hashicorp-agent-skills`: `hashicorp/agent-skills`, pinned at `5e30fa5c867ba6777c37e4206babfd08049c396f` (MPL-2.0).
+- `wshobson-agents`: `wshobson/agents`, pinned at `c96b5f6552dba32e4492307493ee613581430715` (MIT).
+
+Both were cloned independently through Harnessia's existing atomic clone and validation helpers and retain clean local `main` branches tracking `origin/main` at the declared pins. This bounded operation avoided touching unrelated Source checkouts. The user explicitly authorized extending the two already-modified Core files; their pre-existing content was preserved in local backups and retained in the working tree.
+
+Static inspection covered the selected HashiCorp style guide and security reference, and the selected GitLab/Bash guides and Bash detail reference. Version-sensitive, portability and example-quality limitations are recorded in the consuming Space. The broader catalogs and optional tooling were not activated wholesale. Core's own capability selection is unchanged.
+
+The target Space prepared 50 unique skills, no agents or commands, and three approved OpenCode MCP IDs. `make check INSTANCE=Work` validated all 17 Work Spaces without writing. These checks establish definition/projection consistency, not behavioral evaluation of third-party skills or runtime environment isolation. Private application research and the architecture recommendation remain in the Instance-owned project.
+
+## macOS audit Sources — 2026-11-25
+
+Two explicitly approved repositories were added to Core's [Source manifest](../REPOSITORIES.yaml) for selective use by an Instance-owned macOS application audit Space:
+
+- `rev-skills`: `dslsdzc/rev-skills`, pinned at `1977504515d3f5fa8889da43974feb7a0f4eaab9` (Apache-2.0).
+- `claude-code-apple-skills`: `rshankras/claude-code-apple-skills`, pinned at `f9589828e222113d49c7bff417c33038802856ff` (MIT).
+
+Both retain a clean local `main` branch with `origin/main` as upstream and match their declared revisions. Static inspection covered the selected macOS, Mach-O, Swift, Ghidra, LLDB, tracing, concurrency and platform-capability skill paths and supporting references. Cloning does not activate the complete catalogs, install their suggested tools or plugins, execute target applications, change macOS security settings, authenticate MCP servers or authorize external writes.
+
+The normal aggregate clone command stopped before writing because an unrelated Instance-owned Source already had a different but equivalent SSH origin spelling. That Source was preserved. The two approved Core Sources were cloned independently through Harnessia's existing atomic clone and validation functions. The target Space then prepared 37 unique skills and passed the read-only validation of all 16 Work Spaces. This establishes Source, selection and projection consistency, not behavioral evaluation of third-party skills or their optional runtimes.
+
 ## Architecture and modern web Sources — 2026-11-15
 
-Added three explicitly approved repositories to Core's [Source manifest](../SOURCES.yaml)
+Added three explicitly approved repositories to Core's [Source manifest](../REPOSITORIES.yaml)
 and cloned them through the existing `make sources-clone` lifecycle:
 
 - `ddd-skills`: `full-stack-skills/ddd-skills`, pinned at
@@ -310,3 +354,53 @@ chosen Instance; the unscoped command still covers all registered owners.
 All 170 tests passed, including Core without Instances, independent link
 manifests and scoped cloning with an unrelated missing Instance. Read-only
 validation passed for Core and all 21 local Spaces without changing registration.
+
+## Space reference and project layout — 2026-11-27
+
+Space working links can now live under a regular `sources/` directory. Core
+discovers direct entries, validates portable names and external directory targets,
+and generates Claude exclusions for each alias and resolved target. Legacy root
+links and Instance manifests remain compatible. Managed Instance ignore rules
+cover the new directory. Core and Instance capability Sources remain independent.
+
+The 23 local Spaces now organize complete local projects under `projects/`, with
+`docs/{sources,wip,deliverables}/` in each project. Single-project Spaces use
+`default`; multi-project Spaces retain their names and use `default` for shared
+material. Instance instructions, navigation, operational scripts and the paired
+Core guides reflect the convention. Preparation preserves project content and
+does not activate nested project instructions.
+
+The migration verified 9,223 relocated files byte-for-byte before reference edits;
+each edited relocated file has a matching pre-change backup. Two residual Python
+caches were also relocated and hash-verified. All 173 Core tests and 12 local
+inventory tests passed. Joint validation and regeneration covered 23 projection
+pairs, preserving capability selections and verifying 37 working-link exclusions.
+Markdown and HTML checks found no migration-induced broken links; existing
+historical and staged-document gaps were recorded separately. The revised
+presentation passed offline browser checks and fresh visual inspection.
+
+Prior user changes and Instance registration were preserved. The full Source
+verification remains blocked by a pre-existing Instance Source origin and pinned
+revision mismatch. These results establish local layout and configuration
+correctness, not interactive client activation or application deployment.
+
+## Instance Source reconciliation after update — 2026-11-28
+
+The previously blocked Source verification is resolved. After the user updated
+the local Instance Source, its manifest URL was aligned with the checkout and
+the native reconciliation recorded the reviewed revision. The old pin was an
+ancestor of the clean `main` checkout, which matched its tracked upstream.
+
+The updated catalog had retired two skill names still selected by six Spaces.
+With approval for the exact migration, six redundant selections were removed
+where their canonical replacements were already selected, and one remaining
+selection was replaced using the Source's official migration map. Reconciliation
+advanced one Source pin, preserved the other 26 pins and regenerated Core and all
+17 registered Spaces. Prior Core manifest changes and the Instance registry were
+preserved.
+
+The complete `make verify` passed: 173 tests, 27 pinned Sources and validation of
+Core plus all 17 registered Spaces. A separate exact comparison covered Core and
+all 23 local Space projection pairs, including the six unregistered Spaces, and
+confirmed that only the approved capability selections changed. This establishes
+catalog and projection compatibility, not interactive testing of skill behavior.

@@ -16,20 +16,20 @@ class ReadOnlyCheckTest(unittest.TestCase):
         self.instance = InstanceLayout.at("client", root / "instance")
         self.core.directory.mkdir()
         self.instance.spaces.mkdir(parents=True)
-        (self.instance.directory / "sources/example/skills/example-skill").mkdir(
+        (self.instance.directory / "repositories/example/skills/example-skill").mkdir(
             parents=True
         )
         (self.core.directory / "SOUL.md").write_text("# Core soul\n")
         (self.core.directory / "HARNESSIA.md").write_text(
             "---\nversion: 1\nskills: []\n---\n\n# Core\n"
         )
-        (self.core.directory / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
-        (self.instance.directory / "SOURCES.yaml").write_text(
-            "version: 2\nsources: []\n"
+        (self.core.directory / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
+        (self.instance.directory / "REPOSITORIES.yaml").write_text(
+            "version: 2\nrepositories: []\n"
         )
         skill = (
             self.instance.directory
-            / "sources/example/skills/example-skill/SKILL.md"
+            / "repositories/example/skills/example-skill/SKILL.md"
         )
         skill.write_text(
             "---\nname: example-skill\ndescription: Example\n---\n\nBody\n"

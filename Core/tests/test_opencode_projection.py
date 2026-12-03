@@ -13,6 +13,7 @@ from app.projections.opencode import (
 from app.context import resolve_context_paths
 from app.effective import resolve_effective_space
 from app.layout import CoreLayout, InstanceLayout
+from app.prepare import prepare_instance
 from app.space import load_instance_space
 from app.working_links import resolve_working_links
 
@@ -32,7 +33,7 @@ class ProjectionTest(unittest.TestCase):
         self.instance = InstanceLayout.at("work", self.root / "instance")
         self.space = self.instance.spaces / "example-space"
         self.space.mkdir(parents=True)
-        self.source = self.core.sources / "example"
+        self.source = self.core.repositories / "example"
         write_skill(self.source / "skills/example-skill", "example-skill")
         (self.root / "SOUL.md").write_text("# Shared soul\n")
         (self.space / "SOUL.md").write_text("")
@@ -72,7 +73,7 @@ skills:
             "SOUL.md",
             "INSTRUCTIONS.md",
         ])
-        self.assertEqual(config["skills"], ["../../../sources/example/skills"])
+        self.assertEqual(config["skills"], ["../../../repositories/example/skills"])
         self.assertEqual(config["permissions"], [
             {"action": "skill", "resource": "*", "effect": "deny"},
             {"action": "skill", "resource": "example-skill", "effect": "allow"},
@@ -234,6 +235,33 @@ skills:
         self.assertEqual(json.loads("\n".join(text.splitlines()[1:])), {
             "skills": ["relative/path"]
         })
+
+    def test_mixed_catalogs_expose_only_the_selected_handoff(self):
+        definitions = self.space / "SPACE.md"
+        repos = self.core.repositories
+        providers = {
+            "mattpocock-skills": "skills/productivity",
+            "metaswarm": "skills",
+        }
+        for source, catalog in providers.items():
+            write_skill(repos / source / catalog / "handoff", "handoff")
+            write_skill(repos / source / catalog / "other", "other")
+        for selected, other in (tuple(providers), tuple(reversed(providers))):
+            with self.subTest(selected=selected):
+                definitions.write_text(
+                    "---\nversion: 2\nskills:\n"
+                    f"  - source: core/{selected}\n    path: {providers[selected]}/handoff\n"
+                    f"  - source: core/{other}\n    path: {providers[other]}/other\n---\n"
+                )
+                prepare_instance(self.core, self.instance, "example-space")
+                config = json.loads((self.space / "opencode.jsonc").read_text().split("\n", 1)[1])
+                expected = repos / selected / providers[selected] / "handoff"
+                roots = [self.space / path for path in config["skills"]]
+                self.assertEqual(
+                    [(root / "handoff").resolve(strict=True) for root in roots],
+                    [expected],
+                )
+                self.assertEqual((self.space / ".claude/skills/handoff").resolve(strict=True), expected)
 
 if __name__ == "__main__":
     unittest.main()

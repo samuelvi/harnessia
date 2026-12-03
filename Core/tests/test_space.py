@@ -123,7 +123,7 @@ class SpaceDefinitionTest(unittest.TestCase):
     def test_rejects_legacy_source_reference(self):
         (self.space / "SPACE.md").write_text(
             VALID_SPACE.replace(
-                "core/example", "profiles/common/sources/external/example"
+                "core/example", "profiles/common/repositories/external/example"
             )
         )
 

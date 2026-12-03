@@ -35,8 +35,8 @@ def _is_within(path: Path, parent: Path) -> bool:
 def _source_roots(definition: SpaceDefinition) -> tuple[tuple[Path, Path], ...]:
     roots: list[tuple[Path, Path]] = []
     for scope, directory in (
-        ("core", definition.core.sources),
-        ("instance", definition.instance.sources),
+        ("core", definition.core.repositories),
+        ("instance", definition.instance.repositories),
     ):
         if not directory.is_dir() or directory.is_symlink():
             continue

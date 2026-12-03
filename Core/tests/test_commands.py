@@ -15,7 +15,7 @@ class CommandResolutionTest(unittest.TestCase):
         self.instance = InstanceLayout.at("work", self.root / "instance")
         self.space = self.instance.spaces / "example-space"
         self.space.mkdir(parents=True)
-        self.source = self.instance.sources / "example"
+        self.source = self.instance.repositories / "example"
 
     def tearDown(self):
         self.temp.cleanup()

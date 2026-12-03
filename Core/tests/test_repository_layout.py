@@ -28,7 +28,7 @@ class RepositoryLayoutTest(unittest.TestCase):
     def test_ignore_policy_excludes_siblings_and_generated_core_content(self):
         ignored = {
             "LocalInstance/spaces/example/SPACE.md",
-            "AnotherInstance/sources/private/README.md",
+            "AnotherInstance/repositories/private/README.md",
             ".idea/workspace.xml",
             "Core/.idea/workspace.xml",
             ".harnessia/instances.yaml",
@@ -51,7 +51,7 @@ class RepositoryLayoutTest(unittest.TestCase):
             "Core/.harnessia/instances.yaml",
             "Core/.work/notes.md",
             "Core/logs/run.json",
-            "Core/sources/example/README.md",
+            "Core/repositories/example/README.md",
             "Core/.opencode/skills/example/SKILL.md",
             "Core/.claude/skills/example/SKILL.md",
             "Core/app/__pycache__/core.pyc",

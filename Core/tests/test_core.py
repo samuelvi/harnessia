@@ -18,7 +18,7 @@ class CoreDefinitionTest(unittest.TestCase):
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.root = Path(self.temp.name).resolve()
-        self.source = self.root / "sources/example"
+        self.source = self.root / "repositories/example"
         write_skill(self.source / "skills/example", "effective-name")
         self.write_definition("core/example")
 
@@ -58,7 +58,7 @@ class CoreDefinitionTest(unittest.TestCase):
             load_core_definition(self.root)
 
     def test_rejects_legacy_source(self):
-        self.write_definition("profiles/common/sources/external/example")
+        self.write_definition("profiles/common/repositories/external/example")
 
         with self.assertRaisesRegex(HarnessiaError, "core/<source-id>"):
             load_core_definition(self.root)

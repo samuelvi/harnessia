@@ -25,13 +25,13 @@ class SourceResolver:
                 f"{label}.source must match core/<source-id> or instance/<source-id>"
             )
         if parts[0] == "core":
-            catalog = self.core.sources
+            catalog = self.core.repositories
         else:
             if self.instance is None:
                 raise HarnessiaError(
                     f"{label}.source '{reference}' requires an owning Instance"
                 )
-            catalog = self.instance.sources
+            catalog = self.instance.repositories
         source = catalog / parts[1]
 
         if not source.is_dir():

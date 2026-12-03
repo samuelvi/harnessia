@@ -38,8 +38,8 @@ class SourceIdentity:
 
     def directory(self, core: CoreLayout) -> Path:
         if self.owner is None:
-            return core.sources / self.source_id
-        return registered_instance(core, self.owner).layout.sources / self.source_id
+            return core.repositories / self.source_id
+        return registered_instance(core, self.owner).layout.repositories / self.source_id
 
 
 @dataclass(frozen=True)
@@ -55,15 +55,15 @@ class SourceLocation:
 def source_locations(core: CoreLayout) -> tuple[SourceLocation, ...]:
     locations: dict[SourceIdentity, Path] = {}
 
-    if core.sources.is_dir():
-        for source in core.sources.iterdir():
+    if core.repositories.is_dir():
+        for source in core.repositories.iterdir():
             if source.is_dir():
                 locations[SourceIdentity(None, source.name)] = source
 
     for instance in consumer_instance_layouts(core):
-        if not instance.sources.is_dir():
+        if not instance.repositories.is_dir():
             continue
-        for source in instance.sources.iterdir():
+        for source in instance.repositories.iterdir():
             if source.is_dir():
                 locations[SourceIdentity(instance.id, source.name)] = source
 

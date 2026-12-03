@@ -43,7 +43,7 @@ skills:
 """
         )
         write_skill(
-            self.root / "sources/example/skills/example-skill",
+            self.root / "repositories/example/skills/example-skill",
             "example-skill",
         )
 
@@ -74,7 +74,7 @@ skills:
         self.assertEqual(
             skill.resolve(),
             self.root
-            / "sources/example/skills/example-skill",
+            / "repositories/example/skills/example-skill",
         )
         settings = json.loads((self.space / ".claude/settings.json").read_text())
         self.assertEqual(settings["permissions"]["deny"], ["mcp__*"])
@@ -125,7 +125,7 @@ skills:
         )
 
     def test_project_workspaces_are_preserved_without_nested_context_loading(self):
-        project = self.space / "work" / "chef-calendar"
+        project = self.space / "projects" / "default"
         for category in ("sources", "wip", "deliverables"):
             (project / "docs" / category).mkdir(parents=True)
         evidence = project / "docs" / "wip" / "checkpoint.md"
@@ -139,8 +139,8 @@ skills:
         self.assertEqual(evidence.read_text(), "Verified project evidence\n")
         self.assertEqual((project / "SOUL.md").read_text(), "Project-specific preference\n")
         config = json.loads((self.space / "opencode.jsonc").read_text().split("\n", 1)[1])
-        self.assertFalse(any("work/" in path for path in config["instructions"]))
-        self.assertNotIn("work/", (self.space / "CLAUDE.md").read_text())
+        self.assertFalse(any("projects/" in path for path in config["instructions"]))
+        self.assertNotIn("projects/", (self.space / "CLAUDE.md").read_text())
         self.assertFalse((project / "opencode.jsonc").exists())
 
     def test_selected_mcp_only_enables_opencode_and_keeps_claude_empty(self):
@@ -164,7 +164,7 @@ skills:
         self.assertEqual(settings["permissions"]["deny"], ["mcp__*"])
 
     def test_prepares_selected_agents_as_native_links(self):
-        agent = self.instance.sources / "example/agents/reviewer.md"
+        agent = self.instance.repositories / "example/agents/reviewer.md"
         agent.parent.mkdir(parents=True)
         agent.write_text(
             "---\ndescription: Reviews changes\nmode: subagent\n---\n\nReview.\n"
@@ -188,7 +188,7 @@ skills:
         self.assertEqual(link.resolve(), agent)
 
     def test_prepares_selected_commands_as_native_links(self):
-        command = self.instance.sources / "example/commands/review.md"
+        command = self.instance.repositories / "example/commands/review.md"
         command.parent.mkdir(parents=True)
         command.write_text("Review $ARGUMENTS.\n")
         definition = self.space / "SPACE.md"
@@ -248,8 +248,8 @@ skills:
         self.assertEqual(projection.read_text(), previous)
 
     def test_command_write_failure_restores_all_previous_projections(self):
-        agent_source = self.instance.sources / "example/agents"
-        command_source = self.instance.sources / "example/commands"
+        agent_source = self.instance.repositories / "example/agents"
+        command_source = self.instance.repositories / "example/commands"
         agent_source.mkdir(parents=True)
         command_source.mkdir(parents=True)
         (agent_source / "old-agent.md").write_text(

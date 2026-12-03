@@ -46,6 +46,8 @@ The curator's file scope is instruction-enforced: its read/search tools and exte
 
 Ignored run evidence lives under `Core/.harnessia/space-configure/<Instance>/<Space>/<run-id>/`, separate from versioned product documentation and private working drafts. Every started run contains `SPACE.before.md`, `skills.jsonl` and sanitized `mcp-inventory.json`; a changed Definition also produces `SPACE.proposed.md`, or a marker when the assistant removed or made the file unreadable. `HARNESSIA_OPENCODE` may name an alternate executable; otherwise Harnessia resolves `opencode` from `PATH`.
 
+When a proposed list includes both Matt Pocock's and Metaswarm's `handoff`, the curator follows the [handoff selection rule](core-definition.md#handoff-selection) before requesting approval.
+
 ## Agent contract
 
 Selected agents remain unchanged at their Source. Each file requires YAML frontmatter with a non-empty `description` and `mode` set to `primary`, `subagent`, or `all`. The lowercase Markdown filename is its effective ID.
@@ -68,9 +70,10 @@ A Space is an AI collaboration environment, separate from the projects it suppor
 | `MEMORY.md` | Optional maintained memory, limited to 32 KiB and loaded after instructions. |
 | `INDEX.md` | Optional local navigation. It is not active context or capability selection. |
 | `capabilities/custom/` | Optional local skills, agents and commands. |
-| `work/<project-id>/` | Optional project workspace convention defined by the Instance or Space. Preparation neither creates nor rewrites it. |
+| `projects/` | Real directory for the Space's own work. Use one subdirectory per subproject, conversation or task; `default` may hold a sole project or shared material. |
 | `docs/` | Optional local documentation. Its layout is a local convention, not an engine requirement. |
-| Working links | Optional machine-local symlinks to external directories. Core recognizes `project` and `documentation`, plus the owning Instance's declared names. |
+| `resources/<name>` | Symbolic links to external directories, using the target basename or the owning Instance's configured alias. |
+| Legacy root working links | `project`, `documentation` and the owning Instance's declared names remain supported for gradual migration. |
 | `opencode.jsonc`, `CLAUDE.md`, `.opencode/`, `.claude/` | Generated Client Projections; do not edit. |
 
 `make space-create INSTANCE=<id> SPACE=<space-id>` creates this minimum maintained structure inside an available registered Instance: a version 2 `SPACE.md` with an empty skill selection, an empty `SOUL.md` and a minimal `INSTRUCTIONS.md`. It then validates and prepares the new Space. The target must not exist; Harnessia never merges with or overwrites an existing path. A creation or preparation failure removes the newly created scaffold and leaves no partial Space.
@@ -85,18 +88,27 @@ The owning Instance or Space may define workspace and checkpoint rules. Preparat
 
 ### Working links
 
-To add names, put an optional, regular `WORKING_LINKS.yaml` at the Instance root:
+Both `space-create` and `space-attach` scaffold regular `resources/` and `projects/` directories. By default, use the resolved external directory's exact basename, including case, spaces and punctuation. For example, `ln -s /external/ClientAPI resources/` creates `resources/ClientAPI`. An undeclared alias, broken link, non-directory target, target inside the Space or ordinary resource subdirectory fails validation. A regular `.DS_Store` metadata file is ignored. A symlink at `projects/` or immediately inside it belongs in `resources/`.
+
+Local project files, including `projects/<id>/docs/{sources,wip,deliverables}/`, stay in place. Capability checkouts live separately under the owner's `repositories/`. Existing Spaces with the old `sources/` bindings must [migrate before preparation](../README.md#what-a-space-contains).
+
+Preparation discovers resources in sorted name order, validates the links without opening linked content and excludes both the link and its resolved target from Claude instruction discovery. Reprepare a Space after changing its bindings.
+
+For compatibility, root-level `project` and `documentation` links still work. Additional legacy root names can be declared in an optional, regular `WORKING_LINKS.yaml` at the Instance root:
 
 ```yaml
 version: 1
 names:
   - application
-  - handbook
+resource_aliases:
+  handbook: /external/manuals/export
 ```
 
-The manifest accepts only `version` and `names`. List unique lowercase IDs made from letters, digits and single hyphens. Do not repeat `project` or `documentation` or use the reserved paths `capabilities`, `docs` or `work`. An empty list or an absent manifest leaves only the generic names.
+`version` and `names` are required. In `names`, list unique lowercase IDs made from letters, digits and single hyphens. Do not repeat `project` or `documentation` or use the reserved paths `capabilities`, `docs`, `work`, `projects`, `resources` or `sources`.
 
-Each name applies to all Spaces in that Instance, but the actual link is optional in each Space. If present, it must be a symlink to an existing directory outside that Space. Preparation never opens the linked content. It validates the binding and emits Claude instruction exclusions for the link and its target. Other symlinks are not working links under this contract. Reattach the Instance to refresh the managed Git ignore block after changing the manifest, then prepare its Spaces to refresh client projections.
+Optional `resource_aliases` maps a lowercase ID to one exact, resolved absolute directory path. In the example every Space in this Instance uses `resources/handbook` when linking to `/external/manuals/export`. Other directories named `export` still use `resources/export`. A declaration neither creates a link nor requires one.
+
+Each legacy root binding is optional. The managed Git ignore block covers `spaces/*/resources/` and legacy root names. Reattach an already registered Instance to refresh that block after changing the legacy manifest.
 
 ## Effective Space
 
@@ -111,7 +123,7 @@ This inheritance is role-based, not a scan of every Markdown file. `INDEX.md` is
 The generated `opencode.jsonc` contains:
 
 1. The effective context paths in the order above;
-2. relative Source catalog paths in imported-first, custom-last order;
+2. the relative skill catalog path, or `.claude/skills` when multiple catalogs contribute, so an unselected skill in another catalog cannot shadow the selected ID;
 3. ordered skill permissions denying `*`, then allowing each effective skill ID;
 4. ordered integration policies denying `mcp:*`, then allowing each selected `mcp:<server-id>`.
 

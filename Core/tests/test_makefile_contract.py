@@ -26,12 +26,12 @@ class MakefileContractTest(unittest.TestCase):
                 "space-attach",
                 "space-configure",
                 "check",
-                "sources-clone",
-                "sources-check",
-                "sources-status",
-                "sources-fetch",
-                "sources-pull",
-                "sources-reconcile",
+                "repositories-clone",
+                "repositories-check",
+                "repositories-status",
+                "repositories-fetch",
+                "repositories-pull",
+                "repositories-reconcile",
                 "test",
                 "verify",
             ),
@@ -57,7 +57,7 @@ class MakefileContractTest(unittest.TestCase):
         recipe = makefile.split("verify:\n", 1)[1]
 
         self.assertIn("test", recipe)
-        self.assertIn("sources-check", recipe)
+        self.assertIn("repositories-check", recipe)
         self.assertIn("check", recipe)
         self.assertNotIn("prepare", recipe)
 

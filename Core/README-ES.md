@@ -17,7 +17,7 @@ Las capacidades permanecen en sus Sources originales. Harnessia las enlaza en lu
 | **Core** | El proyecto central de Harnessia dentro de `Core/`. Contiene el motor, el contexto compartido, los Sources compartidos y la documentación. |
 | **Instance** | Contenedor local para Spaces y Sources relacionados, con configuración y contexto compartidos opcionales. Puede estar en cualquier lugar y no necesita ser un repositorio Git. |
 | **Space** | Entorno de colaboración con la IA para un propósito concreto dentro de una Instance. Ábrelo directamente en el cliente de IA. |
-| **Project Workspace** | Directorio opcional dentro de un Space para un proyecto o iniciativa, por ejemplo `work/<project-id>/`. |
+| **Project Workspace** | Directorio opcional dentro de un Space para un proyecto o iniciativa, por ejemplo `projects/<project-id>/`. |
 | **Source** | Un repositorio o directorio mantenido que proporciona capacidades de IA reutilizables. Pertenece a Core o a una Instance. |
 | **Capability** | Una skill, agent o command reutilizable que se selecciona desde un Source sin copiarla. |
 | **Definition** | La selección de capacidades independiente del cliente: `HARNESSIA.md` para Core o `SPACE.md` para un Space. |
@@ -66,7 +66,7 @@ La sección de configuración explica cada valor:
 El script es fail-closed y ejecuta esta secuencia:
 
 - Si no existe el directorio de la Instance, `instance-create` crea su estructura mínima y la registra. Si el directorio ya existe, `instance-attach` lo valida y registra sin volver a crearlo. Un directorio existente debe ser ya una Instance válida.
-- `sources-clone INSTANCE=<id>` instala los Sources fijados que falten en Core y en la Instance elegida para que el curador pueda considerar sus skills.
+- `repositories-clone INSTANCE=<id>` instala los Sources fijados que falten en Core y en la Instance elegida para que el curador pueda considerar sus skills.
 - Si no existe la ruta del Space, `space-create` lo crea y prepara. Un directorio regular sin `SPACE.md` se inicializa mediante `space-attach`, que añade solo los archivos Harnessia ausentes y conserva todo el contenido previo. Una ruta con un `SPACE.md` regular ya está inicializada y se omite su creación. Las demás colisiones se conservan y reportan.
 - `space-configure` requiere la Instance registrada y el Space existente. Abre el curador, recomienda skills y servidores MCP según el objetivo, aplica solo una selección aprobada explícitamente y prepara las proyecciones de ambos clientes. Puede recomendar servidores que falten, pero nunca los instala ni autentica.
 - `check` termina con una validación de solo lectura de la Instance objetivo.
@@ -120,30 +120,30 @@ Para la regeneración habitual de todo el sistema, usa `make prepare-all`; siemp
 
 ## Mantenimiento de Sources
 
-Core y cada Instance son propietarios de sus Sources. Los Sources Git reproducibles están fijados en el `SOURCES.yaml` de su propietario; también puede haber Sources locales sin versión, pero `sources-clone` no puede restaurarlos.
+Core y cada Instance guardan las fuentes de capacidades en `repositories/<source-id>/`. Las revisiones Git se fijan en la lista `repositories` del `REPOSITORIES.yaml` de su propietario; `repositories-clone` no puede restaurar directorios locales sin versión. Las definiciones conservan sus referencias lógicas `source: core/<id>` o `source: instance/<id>`.
 
 | Tarea | Comando |
 | --- | --- |
-| Clonar los Sources fijados que falten | `make sources-clone [INSTANCE=<id>]` |
-| Validar los Sources y todo lo que los usa | `make sources-check` |
-| Mostrar cambios locales y remotos conocidos | `make sources-status` |
-| Actualizar los remotos sin cambiar los worktrees | `make sources-fetch` |
-| Avanzar a las revisiones revisadas | `make sources-pull` |
-| Validar, preparar y registrar las revisiones modificadas | `make sources-reconcile` |
+| Clonar los Sources fijados que falten | `make repositories-clone [INSTANCE=<id>]` |
+| Validar los Sources y todo lo que los usa | `make repositories-check` |
+| Mostrar cambios locales y remotos conocidos | `make repositories-status` |
+| Actualizar los remotos sin cambiar los worktrees | `make repositories-fetch` |
+| Avanzar a las revisiones revisadas | `make repositories-pull` |
+| Validar, preparar y registrar las revisiones modificadas | `make repositories-reconcile` |
 
 Con `INSTANCE=<id>`, la clonación se limita a Core y a esa Instance registrada. Sin ese parámetro, incluye todas las Instances registradas. Los demás comandos de Sources operan sobre todos los propietarios registrados.
 
 El flujo de actualización es explícito:
 
 ```sh
-make sources-fetch
-make sources-status
-make sources-pull
-make sources-reconcile
+make repositories-fetch
+make repositories-status
+make repositories-pull
+make repositories-reconcile
 make verify
 ```
 
-`sources-pull` se detiene antes de cambiar nada si un Source tiene cambios, está en detached HEAD, ha divergido o no tiene upstream. Harnessia nunca resetea ni descarta trabajo de un Source.
+`repositories-pull` se detiene antes de cambiar nada si un Source tiene cambios, está en detached HEAD, ha divergido o no tiene upstream. Harnessia nunca resetea ni descarta trabajo de un Source.
 
 Core selecciona `find-skills`, de Vercel, para buscar en el ecosistema y `skill-discovery`, de Codesigils, para inspeccionar candidatas con evidencias. Estas capacidades sirven para futuras conversaciones de mantenimiento; no amplían el curador `space-configure`, que sigue siendo exclusivamente local. Las [instrucciones del repositorio](AGENTS.md#skill-discovery) separan el discovery de la instalación y exigen que las incorporaciones aprobadas sigan el ciclo de Sources fijados. Instalar un Source no activa todas sus skills ni sus integraciones de plugin; cada Consumer selecciona únicamente las capacidades que declara.
 
@@ -151,11 +151,18 @@ Los Sources fijados de Core también incluyen `docker-skills`, de Docker, y `mic
 
 El Source `googlechrome-modern-web-guidance`, de Google Chrome, proporciona `skills/modern-web-guidance` para HTML, CSS, APIs del navegador, accesibilidad y compatibilidad modernos. Cada Consumer lo selecciona de forma independiente. Sus guías locales siguen la revisión fijada del Source; su CLI npm no, y descargar o ejecutar un runtime revisado requiere aprobación separada.
 
+El catálogo de Core incluye las 15 skills de Metaswarm. Las sesiones de mantenimiento seleccionan 14 junto con el `handoff` de Matt Pocock. Si una propuesta incluye ambas versiones de `handoff`, [se elige una](docs/core-definition.md#handoff-selection); la de Matt es la opción por defecto.
+
 ## Qué contiene un Space
 
 Cada Instance puede mantener sus reglas de colaboración en su propio `INSTRUCTIONS.md`. Solo los Spaces de esa Instance las heredan. El curador lee esas reglas cuando existen; las selecciones de skills y MCP siguen requiriendo aprobación exacta. Los Spaces nuevos empiezan con selecciones vacías hasta configurarlos.
 
-Un Space es independiente de los proyectos con los que trabaja. `SOUL.md` registra preferencias explícitas y duraderas de colaboración, `INSTRUCTIONS.md` define las reglas operativas y `SPACE.md` selecciona capacidades desde `core/<source-id>` e `instance/<source-id>`. Los [enlaces de trabajo](docs/space-definition.md#working-links) opcionales conectan proyectos y documentación externos.
+Cada Space vive en `<instance>/spaces/<space-id>/`. `SOUL.md` registra las preferencias duraderas de colaboración, `INSTRUCTIONS.md` define las reglas operativas y `SPACE.md` selecciona capacidades. Al crear o adjuntar un Space se crean dos carpetas reales:
+
+- `resources/` contiene [enlaces simbólicos](docs/space-definition.md#working-links) a proyectos y documentación externos. Usa el nombre exacto de la carpeta de destino (`resources/ClientAPI → /externo/ClientAPI`), salvo que la instancia defina un alias para ese destino.
+- `projects/` contiene el trabajo propio del Space: una subcarpeta por iniciativa, conversación o tarea. Cada proyecto puede guardar originales, borradores y entregables bajo `docs/{sources,wip,deliverables}/`; `projects/default/` puede alojar un proyecto único o material común.
+
+**Para migrar una instalación existente:** guarda una copia de la configuración local y de los enlaces. Desde `Core/`, ejecuta `uv run --no-project --with 'PyYAML>=6,<7' python -m app.migrate_layout --instance /ruta/a/instancia` para ver los cambios previstos; repite `--instance` por cada instancia, incluidas las no registradas. Añade `--apply` al mismo comando para mover los catálogos y los enlaces. Adapta los scripts locales y la navegación a las rutas indicadas, y ejecuta `make prepare-all` y `make verify`. Para los Spaces no registrados, usa su procedimiento local de preparación.
 
 Harnessia resuelve el contexto activo de menor a mayor prioridad: SOUL de Core, SOUL opcional de la Instance, SOUL del Space, instrucciones opcionales de la Instance, instrucciones del Space y memoria opcional del Space. Los Spaces no heredan las reglas de mantenimiento de Core en `AGENTS.md`. El orden no resuelve conflictos semánticos ni impone permisos en tiempo de ejecución. El SOUL de un Space es un archivo regular mantenido que puede empezar vacío; Harnessia nunca lo reescribe y un cliente de IA solo debe actualizarlo cuando el usuario solicite explícitamente una preferencia duradera.
 

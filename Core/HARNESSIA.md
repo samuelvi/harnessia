@@ -61,6 +61,34 @@ skills:
     path: skills/find-skills
   - source: core/codesigils-skill-discovery
     path: skills/skill-discovery
+  - source: core/metaswarm
+    path: skills/brainstorming-extension
+  - source: core/metaswarm
+    path: skills/create-issue
+  - source: core/metaswarm
+    path: skills/design-review-gate
+  - source: core/metaswarm
+    path: skills/external-tools
+  - source: core/metaswarm
+    path: skills/handling-pr-comments
+  - source: core/metaswarm
+    path: skills/migrate
+  - source: core/metaswarm
+    path: skills/orchestrated-execution
+  - source: core/metaswarm
+    path: skills/plan-review-gate
+  - source: core/metaswarm
+    path: skills/pr-shepherd
+  - source: core/metaswarm
+    path: skills/self-reflect
+  - source: core/metaswarm
+    path: skills/setup
+  - source: core/metaswarm
+    path: skills/start
+  - source: core/metaswarm
+    path: skills/status
+  - source: core/metaswarm
+    path: skills/visual-review
 ---
 
 # Core Context

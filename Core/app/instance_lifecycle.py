@@ -15,9 +15,10 @@ from .working_links import DEFAULT_WORKING_LINKS, load_working_link_names
 
 INSTANCE_IGNORE_RULES = """# Harnessia machine-local state
 .harnessia/
-sources/
+/repositories/
 
 # Machine-local Space bindings
+spaces/*/resources/
 {working_link_rules}
 
 # Generated client projections
@@ -61,7 +62,7 @@ def _validate_instance_directory(layout: InstanceLayout) -> None:
         raise HarnessiaError(
             f"{layout.spaces}: Instance spaces must be a regular directory"
         )
-    manifest = layout.source_manifest
+    manifest = layout.repository_manifest
     if not manifest.is_file() or manifest.is_symlink():
         raise HarnessiaError(
             f"{manifest}: Instance Source manifest must be a regular file"
@@ -180,8 +181,8 @@ def create_instance(
         ) from error
     try:
         (path / "spaces").mkdir()
-        (path / "sources").mkdir()
-        (path / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (path / "repositories").mkdir()
+        (path / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         return attach_instance(core, instance_id, path)
     except Exception:
         # The target was absent before this operation and contains only our scaffold.

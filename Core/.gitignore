@@ -8,7 +8,9 @@
 /.idea/
 /.harnessia/
 /logs/
-/sources/*/
+/repositories/
+# Protect locally installed checkouts until older installations migrate.
+/sources/
 /.work/
 
 # Generated client projections

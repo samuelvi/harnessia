@@ -43,7 +43,7 @@ skills:
         )
         skill = (
             self.core.directory
-            / "sources/example/skills/example-skill"
+            / "repositories/example/skills/example-skill"
         )
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(
@@ -91,7 +91,7 @@ skills:
         self.assertEqual(
             (self.space / config["skills"][0]).resolve(),
             self.core.directory
-            / "sources/example/skills",
+            / "repositories/example/skills",
         )
         self.assertEqual(result.log.parent, self.core.logs)
 

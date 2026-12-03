@@ -42,7 +42,7 @@ class SourceStatusTest(unittest.TestCase):
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.root = Path(self.temp.name).resolve()
-        self.source = self.root / "sources/example"
+        self.source = self.root / "repositories/example"
         self.source.mkdir(parents=True)
         write_skill(self.source)
         plugin = self.source / ".claude-plugin/plugin.json"

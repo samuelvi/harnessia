@@ -72,13 +72,13 @@ def main(argv: list[str] | None = None, directory: Path | None = None) -> int:
     configure_space_parser = space_subparsers.add_parser("configure")
     configure_space_parser.add_argument("instance")
     configure_space_parser.add_argument("id")
-    clone_parser = subparsers.add_parser("sources-clone")
+    clone_parser = subparsers.add_parser("repositories-clone")
     clone_parser.add_argument("--instance")
-    subparsers.add_parser("sources-check")
-    subparsers.add_parser("sources-status")
-    subparsers.add_parser("sources-fetch")
-    subparsers.add_parser("sources-pull")
-    subparsers.add_parser("sources-reconcile")
+    subparsers.add_parser("repositories-check")
+    subparsers.add_parser("repositories-status")
+    subparsers.add_parser("repositories-fetch")
+    subparsers.add_parser("repositories-pull")
+    subparsers.add_parser("repositories-reconcile")
     arguments = parser.parse_args(argv)
 
     directory = (directory or Path(__file__).resolve().parents[1]).resolve()
@@ -188,22 +188,22 @@ def main(argv: list[str] | None = None, directory: Path | None = None) -> int:
                         f"{registered.id}/{arguments.id}."
                     )
                 return 0
-        if arguments.command == "sources-clone":
+        if arguments.command == "repositories-clone":
             print(render_clone_result(clone_sources(directory, instance_id=arguments.instance)))
             return 0
-        if arguments.command == "sources-check":
+        if arguments.command == "repositories-check":
             print(render_check_result(check_sources(directory)))
             return 0
-        if arguments.command == "sources-status":
+        if arguments.command == "repositories-status":
             print(render_source_status(inspect_sources(directory)))
             return 0
-        if arguments.command == "sources-fetch":
+        if arguments.command == "repositories-fetch":
             print(render_fetch_result(fetch_sources(directory)))
             return 0
-        if arguments.command == "sources-pull":
+        if arguments.command == "repositories-pull":
             print(render_pull_result(pull_sources(directory)))
             return 0
-        if arguments.command == "sources-reconcile":
+        if arguments.command == "repositories-reconcile":
             print(render_reconcile_result(reconcile_sources(directory)))
             return 0
     except HarnessiaError as error:

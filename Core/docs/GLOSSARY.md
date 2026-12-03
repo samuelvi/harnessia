@@ -20,7 +20,7 @@ _Avoid_: Package, installed capability
 **Source Owner** — Core or the single Instance whose catalog, manifest and lifecycle contain a Source. Ownership controls which Spaces may select it.
 _Avoid_: Profile, visibility
 
-**Source Manifest** — The owner-local `SOURCES.yaml` declaration of expected reproducible Git Sources and their exact revisions. Present unversioned Sources are discovered without manifest entries.
+**Source Manifest** — The owner-local `REPOSITORIES.yaml` declaration of expected reproducible Git Sources and their exact revisions. Present unversioned Sources are discovered without manifest entries.
 _Avoid_: Source registry, capability selection
 
 **Capability** — A reusable AI asset referenced at its original Source location. Harnessia supports portable Agent Skills and OpenCode-native agents and commands.
@@ -32,10 +32,9 @@ _Avoid_: Real project, generated workspace, profile
 **Space Definition** — The maintained `SPACE.md` inside a Space. Its YAML frontmatter is the sole client-agnostic capability selection.
 _Avoid_: `INDEX.md`, client configuration
 
-**Project Workspace** — An optional local directory for one bounded project or initiative within a Space. An Instance or Space can choose a convention such as `work/<project-id>/` with its own documentation. It is not another Space and does not automatically add active context or capabilities.
-_Avoid_: Space, external `project` link, capability Source
+**Project Workspace** — An optional local directory for one bounded project or initiative within a Space, such as `projects/<project-id>/`, with code, scripts and `docs/{sources,wip,deliverables}/`. Local conventions may use `default` for a single project or common material. It is not another Space and does not automatically add active context or capabilities.
 
-**Working Link** — An optional Space-root symlink to an external working directory, not an instruction or capability source. Core recognizes the generic names `project` and `documentation`; the owning Instance can declare additional names.
+**Resource** — A working link in `spaces/<id>/resources/` to an external project or documentation directory. Its name matches the target directory unless the owning Instance declares an alias for that exact target. It is validated and excluded from Claude instruction discovery. Legacy working links at the Space root remain supported.
 
 **Space Configuration Assistant** — The explicit OpenCode Mini session started by `space-configure` to curate one Space's `skills` and `mcp` fields. Skills come from valid Core and owning-Instance candidates; MCP recommendations follow the Space purpose and may include services not configured yet. Harnessia, not the agent, validates and prepares the approved result. Installation and authentication remain separate approved operations.
 _Avoid_: General work launcher, automatic Source discovery, autonomous editor

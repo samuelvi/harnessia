@@ -27,11 +27,11 @@ class InstanceLifecycleTest(unittest.TestCase):
 
         self.assertEqual(result.instance.state, "available")
         self.assertTrue((target / "spaces").is_dir())
-        self.assertTrue((target / "sources").is_dir())
+        self.assertTrue((target / "repositories").is_dir())
         self.assertEqual(
-            (target / "SOURCES.yaml").read_text(), "version: 2\nsources: []\n"
+            (target / "REPOSITORIES.yaml").read_text(), "version: 2\nrepositories: []\n"
         )
-        self.assertIn("sources/", (target / ".gitignore").read_text())
+        self.assertIn("repositories/", (target / ".gitignore").read_text())
         self.assertNotIn("spaces/*/SOUL.md", (target / ".gitignore").read_text())
         self.assertEqual(registered_instance(self.core, "client").path, target)
         self.assertFalse((target / ".harnessia").exists())
@@ -55,8 +55,8 @@ class InstanceLifecycleTest(unittest.TestCase):
         create_instance(self.core, "client", first)
         second = self.root / "instances/second"
         (second / "spaces/example").mkdir(parents=True)
-        (second / "sources").mkdir()
-        (second / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (second / "repositories").mkdir()
+        (second / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (second / "spaces/example/SPACE.md").write_text("fixture\n")
         (second / "spaces/example/SOUL.md").symlink_to("missing")
 
@@ -71,8 +71,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_attach_preserves_maintained_space_soul(self):
         target = self.root / "instances/client"
         (target / "spaces/example").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (target / "spaces/example/SPACE.md").write_text("fixture\n")
         (target / "spaces/example/SOUL.md").write_text("maintained\n")
 
@@ -96,8 +96,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_attach_creates_missing_space_soul(self):
         target = self.root / "instances/client"
         (target / "spaces/example").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (target / "spaces/example/SPACE.md").write_text("fixture\n")
 
         result = attach_instance(self.core, "client", target)
@@ -111,8 +111,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_attach_removes_legacy_generated_core_soul_link(self):
         target = self.root / "instances/client"
         (target / "spaces").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         legacy = target / ".harnessia/core/SOUL.md"
         legacy.parent.mkdir(parents=True)
         legacy.symlink_to(self.core.directory / "SOUL.md")
@@ -126,8 +126,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_attach_preserves_existing_ignore_policy_and_is_idempotent(self):
         target = self.root / "instances/client"
         (target / "spaces").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         custom = "# Local policy\nprivate-notes/\n\n"
         legacy = (
             "# BEGIN Harnessia managed ignore rules\n"
@@ -141,7 +141,7 @@ class InstanceLifecycleTest(unittest.TestCase):
         attach_instance(self.core, "client", target)
 
         self.assertTrue(first.startswith(custom))
-        self.assertIn("sources/", first)
+        self.assertIn("repositories/", first)
         self.assertNotIn("spaces/*/SOUL.md", first)
         self.assertEqual(first.count("BEGIN Harnessia managed"), 1)
         self.assertEqual((target / ".gitignore").read_text(), first)
@@ -149,8 +149,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_registry_preflight_prevents_instance_mutation(self):
         target = self.root / "instances/client"
         (target / "spaces/example").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (target / "spaces/example/SPACE.md").write_text("fixture\n")
         soul = target / "spaces/example/SOUL.md"
         soul.symlink_to("old-target")
@@ -168,8 +168,8 @@ class InstanceLifecycleTest(unittest.TestCase):
     def test_registry_directory_preflight_prevents_instance_mutation(self):
         target = self.root / "instances/client"
         (target / "spaces").mkdir(parents=True)
-        (target / "sources").mkdir()
-        (target / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (target / "repositories").mkdir()
+        (target / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         ignore = target / ".gitignore"
         ignore.write_text("custom/\n")
         (self.core.directory / ".harnessia").write_text("blocked\n")

@@ -61,7 +61,7 @@ fi
 
 # Install missing pins from Core and this Instance for the curator's catalog.
 # Existing Source directories are never replaced.
-make sources-clone INSTANCE="$INSTANCE"
+make repositories-clone INSTANCE="$INSTANCE"
 
 SPACE_PATH="$INSTANCE_PATH/spaces/$SPACE"
 

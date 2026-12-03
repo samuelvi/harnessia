@@ -75,7 +75,7 @@ class SetupTemplateTest(unittest.TestCase):
             calls,
             [
                 f"instance-attach INSTANCE=Example INSTANCE_PATH={instance}",
-                "sources-clone INSTANCE=Example",
+                "repositories-clone INSTANCE=Example",
                 "space-attach INSTANCE=Example SPACE=example-space",
                 "space-configure INSTANCE=Example SPACE=example-space",
                 "check INSTANCE=Example",
@@ -131,7 +131,7 @@ class SetupTemplateTest(unittest.TestCase):
                 log.read_text().splitlines(),
                 [
                     f"{core} instance-attach INSTANCE=Example INSTANCE_PATH={instance}",
-                    f"{core} sources-clone INSTANCE=Example",
+                    f"{core} repositories-clone INSTANCE=Example",
                     f"{core} space-configure INSTANCE=Example SPACE=atlas",
                     f"{core} check INSTANCE=Example",
                 ],

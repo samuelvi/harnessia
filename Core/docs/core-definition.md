@@ -2,7 +2,16 @@
 
 `HARNESSIA.md` is the portable capability selection for sessions that maintain Core. It is not a Space Definition and does not affect the capability selection inside any Space.
 
-The maintained selection includes Caveman chat and relevant Matt Pocock maintenance methods. `AGENTS.md` governs Core maintenance; capability availability alone does not prove activation or authorize the actions described by an imported workflow.
+The maintained selection includes Caveman chat, Matt Pocock maintenance methods and 14 of Metaswarm's 15 skills. Core uses Matt's `handoff`; Metaswarm's version is available in the catalog. `AGENTS.md` governs Core maintenance; selecting skills neither installs their plugin dependencies nor authorizes the actions they describe.
+
+## Handoff selection
+
+When a proposed Core or Space selection includes **both** `handoff` skills, ask which to use before saving the Definition. Offer these choices in order:
+
+- **Matt Pocock (default):** `core/mattpocock-skills` → `skills/productivity/handoff`. Writes to the operating system's temporary directory.
+- **Metaswarm:** `core/metaswarm` → `skills/handoff`. Writes a persistent document under `docs/handoffs/`.
+
+Accepting the default selects Matt. Save only the chosen reference. If exactly one version was requested, keep it without asking; if neither was requested, add neither. Other skills from the two Sources can coexist. This is an authoring rule: unattended preparation still rejects duplicate IDs.
 
 ## Schema
 
@@ -46,4 +55,4 @@ Source-owned Claude manifests and standard plugin components are not inputs to t
 
 ## Preparation and Source lifecycle
 
-`make prepare-core` validates both adapters before replacing either projection. A validation or write failure preserves both previous projections. Aggregate preparation validates every selected Consumer before writing the first one. `make prepare-all` always includes Core and every registered Space; `make prepare-instance INSTANCE=<id>` includes only the Spaces in that Instance. `make sources-check`, `make sources-status` and `make sources-reconcile` include Core as a Consumer; `make verify` performs read-only tests and checks.
+`make prepare-core` validates both adapters before replacing either projection. A validation or write failure preserves both previous projections. Aggregate preparation validates every selected Consumer before writing the first one. `make prepare-all` always includes Core and every registered Space; `make prepare-instance INSTANCE=<id>` includes only the Spaces in that Instance. `make repositories-check`, `make repositories-status` and `make repositories-reconcile` include Core as a Consumer; `make verify` performs read-only tests and checks.

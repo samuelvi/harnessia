@@ -36,7 +36,7 @@ class SourceBootstrapTest(unittest.TestCase):
         self.seed = self.root / "seed"
         self.remote = self.root / "remote.git"
         self.source_path = Path("core/example")
-        self.source = self.root / "sources/example"
+        self.source = self.root / "repositories/example"
         self.seed.mkdir(parents=True)
         git(self.seed, "init", "-b", "main")
         git(self.seed, "config", "user.name", "Harnessia Test")
@@ -84,7 +84,7 @@ class SourceBootstrapTest(unittest.TestCase):
     def write_manifest(self, revision: str) -> None:
         manifest = {
             "version": 2,
-            "sources": [
+            "repositories": [
                 {
                     "id": "example",
                     "url": str(self.remote),
@@ -93,7 +93,7 @@ class SourceBootstrapTest(unittest.TestCase):
                 }
             ],
         }
-        (self.root / "SOURCES.yaml").write_text(
+        (self.root / "REPOSITORIES.yaml").write_text(
             yaml.safe_dump(manifest, sort_keys=False)
         )
 
@@ -108,7 +108,7 @@ class SourceBootstrapTest(unittest.TestCase):
         instance = self.root / "work-instance"
         space = instance / "spaces/example-space"
         space.mkdir(parents=True)
-        (instance / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (instance / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (space / "SOUL.md").write_text("")
         (space / "INSTRUCTIONS.md").write_text("# Instructions\n")
         (space / "SPACE.md").write_text(
@@ -145,20 +145,20 @@ skills:
         self.assertEqual(git(self.source, "rev-parse", "HEAD"), self.initial_revision)
 
     def test_rejects_legacy_manifest_version(self):
-        (self.root / "SOURCES.yaml").write_text("version: 1\nsources: []\n")
+        (self.root / "REPOSITORIES.yaml").write_text("version: 1\nrepositories: []\n")
 
         with self.assertRaisesRegex(HarnessiaError, "version must be 2"):
             clone_sources(self.root)
 
     def test_version_two_instance_manifest_owns_instance_source(self):
-        (self.root / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (self.root / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         instance = Path(self.outside_temp.name) / "sandbox"
         (instance / "spaces").mkdir(parents=True)
-        (instance / "SOURCES.yaml").write_text(
+        (instance / "REPOSITORIES.yaml").write_text(
             yaml.safe_dump(
                 {
                     "version": 2,
-                    "sources": [
+                    "repositories": [
                         {
                             "id": "example",
                             "url": str(self.remote),
@@ -176,7 +176,7 @@ skills:
 
         self.assertEqual(result.cloned, (Path("instance/sandbox/example"),))
         self.assertEqual(
-            git(instance / "sources/example", "rev-parse", "HEAD"),
+            git(instance / "repositories/example", "rev-parse", "HEAD"),
             self.initial_revision,
         )
 
@@ -184,17 +184,17 @@ skills:
         core = CoreLayout.at(self.root)
         target = self.root / "selected"
         (target / "spaces").mkdir(parents=True)
-        (target / "SOURCES.yaml").write_text(core.source_manifest.read_text())
+        (target / "REPOSITORIES.yaml").write_text(core.repository_manifest.read_text())
         register_instance(core, "Example-A", target)
         register_instance(core, "Example-B", self.root / "missing")
 
         self.assertEqual(
-            main(["sources-clone", "--instance", "Example-A"], directory=self.root),
+            main(["repositories-clone", "--instance", "Example-A"], directory=self.root),
             0,
         )
         self.assertEqual(git(self.source, "rev-parse", "HEAD"), self.initial_revision)
         self.assertEqual(
-            git(target / "sources/example", "rev-parse", "HEAD"), self.initial_revision
+            git(target / "repositories/example", "rev-parse", "HEAD"), self.initial_revision
         )
         with self.assertRaisesRegex(HarnessiaError, "Example-B: missing"):
             clone_sources(self.root)
@@ -211,15 +211,15 @@ skills:
         self.assertEqual(git(self.source, "rev-parse", "HEAD"), self.initial_revision)
 
     def test_manifest_rejects_storage_paths(self):
-        data = yaml.safe_load((self.root / "SOURCES.yaml").read_text())
-        data["sources"][0]["path"] = "sources/example"
-        (self.root / "SOURCES.yaml").write_text(yaml.safe_dump(data))
+        data = yaml.safe_load((self.root / "REPOSITORIES.yaml").read_text())
+        data["repositories"][0]["path"] = "repositories/example"
+        (self.root / "REPOSITORIES.yaml").write_text(yaml.safe_dump(data))
 
         with self.assertRaisesRegex(HarnessiaError, "unsupported field 'path'"):
             load_source_manifest(self.root)
 
     def test_clone_rejects_source_catalog_that_resolves_outside_root(self):
-        (self.root / "sources").symlink_to(self.outside_temp.name)
+        (self.root / "repositories").symlink_to(self.outside_temp.name)
 
         with self.assertRaisesRegex(HarnessiaError, "resolves outside Core"):
             clone_sources(self.root)
@@ -264,7 +264,7 @@ skills:
         instance = Path(self.outside_temp.name) / "sandbox"
         space = instance / "spaces/sandbox-space"
         space.mkdir(parents=True)
-        (instance / "SOURCES.yaml").write_text("version: 2\nsources: []\n")
+        (instance / "REPOSITORIES.yaml").write_text("version: 2\nrepositories: []\n")
         (space / "SOUL.md").write_text("")
         (space / "INSTRUCTIONS.md").write_text("# Sandbox instructions\n")
         (space / "SPACE.md").write_text(

@@ -22,7 +22,7 @@ class SkillResolutionTest(unittest.TestCase):
         self.instance = InstanceLayout.at("work", self.root / "instance")
         self.space = self.instance.spaces / "example-space"
         self.space.mkdir(parents=True)
-        self.source = self.core.sources / "example"
+        self.source = self.core.repositories / "example"
         self.definition = self.space / "SPACE.md"
 
     def tearDown(self):

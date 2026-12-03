@@ -24,16 +24,16 @@ class SkillCatalogTest(unittest.TestCase):
         self.space = self.instance.spaces / "atlas"
         self.core.directory.mkdir()
         self.space.mkdir(parents=True)
-        self.instance.sources.mkdir()
-        (self.core.directory / "SOURCES.yaml").write_text(
-            "version: 2\nsources:\n"
+        self.instance.repositories.mkdir()
+        (self.core.directory / "REPOSITORIES.yaml").write_text(
+            "version: 2\nrepositories:\n"
             "  - id: shared\n"
             "    url: https://example.com/shared.git\n"
             "    branch: main\n"
             f"    revision: \"{'0' * 40}\"\n"
         )
-        (self.instance.directory / "SOURCES.yaml").write_text(
-            "version: 2\nsources: []\n"
+        (self.instance.directory / "REPOSITORIES.yaml").write_text(
+            "version: 2\nrepositories: []\n"
         )
         (self.space / "SPACE.md").write_text(
             "---\nversion: 2\nskills:\n"
@@ -47,19 +47,19 @@ class SkillCatalogTest(unittest.TestCase):
 
     def test_indexes_only_core_and_owning_instance_skills(self):
         write_skill(
-            self.core.sources / "shared/skills/design",
+            self.core.repositories / "shared/skills/design",
             "design",
             "Design systems",
         )
         write_skill(
-            self.instance.sources / "private/skills/delivery",
+            self.instance.repositories / "private/skills/delivery",
             "delivery",
             "Deliver changes",
         )
-        invalid = self.core.sources / "shared/skills/invalid"
+        invalid = self.core.repositories / "shared/skills/invalid"
         invalid.mkdir(parents=True)
         (invalid / "SKILL.md").write_text("not frontmatter\n")
-        other = self.root / "Sandbox/sources/other/skills/private"
+        other = self.root / "Sandbox/repositories/other/skills/private"
         write_skill(other, "private", "Must not be visible")
 
         catalog = build_skill_catalog(

@@ -1,9 +1,9 @@
 version: 2
-sources:
+repositories:
 - id: addyosmani-agent-skills
   url: https://github.com/addyosmani/agent-skills.git
   branch: main
-  revision: 8c99fa36d90068c82d547f7c12a9d67a3e95f4ee
+  revision: 57d90c8b288b6d87787e6451f24af6e095ef4488
 - id: agent-rules-books
   url: https://github.com/ciembor/agent-rules-books.git
   branch: main
@@ -11,7 +11,7 @@ sources:
 - id: anthropics-knowledge-work-plugins
   url: https://github.com/anthropics/knowledge-work-plugins.git
   branch: main
-  revision: 0e0fcacddcc892eb92a1b7873ff9d68159c47571
+  revision: 7c79abd1e3d642ae1c56c128d65c9e818d121c33
 - id: bmad
   url: https://github.com/bmad-code-org/BMAD-METHOD.git
   branch: main
@@ -19,11 +19,15 @@ sources:
 - id: caveman
   url: https://github.com/JuliusBrussee/caveman.git
   branch: main
-  revision: a192894723a8f47e7f504c7b5041967ff1f18e55
+  revision: 41d4d9afb04a62a4ced3285326998b44895493b1
+- id: claude-code-apple-skills
+  url: https://github.com/rshankras/claude-code-apple-skills.git
+  branch: main
+  revision: f9589828e222113d49c7bff417c33038802856ff
 - id: codelytv-agent-harness
   url: https://github.com/CodelyTV/agent-harness.git
   branch: main
-  revision: ddf2be2219c8e029ead8bd0947aa3e087a25d7e8
+  revision: 4ed0d10b27cbb89bb2d39188f3d7f6771ced653c
 - id: codesigils-skill-discovery
   url: https://github.com/codesigils/skill-discovery.git
   branch: main
@@ -39,15 +43,19 @@ sources:
 - id: diagram-design
   url: https://github.com/cathrynlavery/diagram-design.git
   branch: main
-  revision: d74d8c2d0c78a9e1efd43137f6a9a51182a8b5f0
+  revision: 8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6
 - id: docker-skills
   url: https://github.com/docker/skills.git
   branch: main
-  revision: caeee2024f7527d890a29dd1732b62a112f56d0e
+  revision: c61254bbc09319a9e5832edb36596d313e82e9ac
 - id: googlechrome-modern-web-guidance
   url: https://github.com/GoogleChrome/modern-web-guidance.git
   branch: main
-  revision: 64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65
+  revision: 9eb7c2884b645e85d6da1731fcaa96f5146f01a6
+- id: hashicorp-agent-skills
+  url: https://github.com/hashicorp/agent-skills.git
+  branch: main
+  revision: 5e30fa5c867ba6777c37e4206babfd08049c396f
 - id: mahipal-cybersecurity-skills
   url: https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git
   branch: main
@@ -55,11 +63,15 @@ sources:
 - id: mattpocock-skills
   url: https://github.com/mattpocock/skills.git
   branch: main
-  revision: abeeaf95660ba9e8b7c753eb38f441ca707a8823
+  revision: fe3b143d813e0d9f0b22531e4e4c5f239745d643
+- id: metaswarm
+  url: https://github.com/dsifry/metaswarm.git
+  branch: main
+  revision: 1ca18ad49e9c056e44694ff7570a2f6baded26bc
 - id: microsoft-playwright-cli
   url: https://github.com/microsoft/playwright-cli.git
   branch: main
-  revision: c872a33cec77fa03c28fa7c6d1ad99d15d04ce42
+  revision: bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2
 - id: oac
   url: https://github.com/darrenhinde/OpenAgentsControl.git
   branch: main
@@ -67,11 +79,15 @@ sources:
 - id: open-design
   url: https://github.com/nexu-io/open-design.git
   branch: main
-  revision: 667f19464a920958c78cf1d6336b50e8ce46d747
+  revision: 1870abff91d55b8378af3bf14aa73b0a6a112dfa
 - id: refoundai-lenny-skills
   url: https://github.com/RefoundAI/lenny-skills.git
   branch: main
   revision: 13598cc54e09399bc1bc1398b0fca284110efb2f
+- id: rev-skills
+  url: https://github.com/dslsdzc/rev-skills.git
+  branch: main
+  revision: 1977504515d3f5fa8889da43974feb7a0f4eaab9
 - id: security-audit-skill
   url: https://github.com/cloudflare/security-audit-skill.git
   branch: main
@@ -87,4 +103,8 @@ sources:
 - id: vercel-skills
   url: https://github.com/vercel-labs/skills.git
   branch: main
-  revision: 57217cf86ba38148a57af9e90d14a4c049558330
+  revision: 48b26c69ffee94fe2208b77230204f5200d76a80
+- id: wshobson-agents
+  url: https://github.com/wshobson/agents.git
+  branch: main
+  revision: e66c24f24d475dff3d34cc3042038b4003ced44e

@@ -12,7 +12,7 @@ class AgentProjectionTest(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         self.space = self.root / "spaces/work/example-space"
         self.space.mkdir(parents=True)
-        self.source = self.root / "sources/example/agents"
+        self.source = self.root / "repositories/example/agents"
         self.source.mkdir(parents=True)
 
     def tearDown(self):

@@ -33,7 +33,7 @@ def default_opencode() -> str:
 
 def build_fixture(root: Path) -> Path:
     space = root / "instance/spaces/command-fixture"
-    source = root / "sources/fixture"
+    source = root / "repositories/fixture"
     space.mkdir(parents=True)
     (source / "commands").mkdir(parents=True)
     (root / "SOUL.md").write_text("# Soul\n")

@@ -53,6 +53,8 @@ def create_space(
         )
         (directory / "SOUL.md").write_text("")
         (directory / "INSTRUCTIONS.md").write_text("# Space Instructions\n")
+        for name in ("projects", "resources"):
+            (directory / name).mkdir()
         preparation = prepare_instance(core, instance, space_id)
     except Exception:
         if directory.is_dir() and not directory.is_symlink():
@@ -90,6 +92,7 @@ def attach_space(
             raise HarnessiaError(f"{path}: maintained Space file must be regular")
 
     initialized: list[Path] = []
+    created_dirs: list[Path] = []
     files = (
         (
             definition,
@@ -98,6 +101,13 @@ def attach_space(
         *maintained,
     )
     try:
+        for name in ("projects", "resources"):
+            path = directory / name
+            if path.is_symlink() or (path.exists() and not path.is_dir()):
+                raise HarnessiaError(f"{path}: must be a regular directory")
+            if not path.exists():
+                path.mkdir()
+                created_dirs.append(path)
         for path, content in files:
             if path.exists():
                 continue
@@ -109,6 +119,8 @@ def attach_space(
         for path in reversed(initialized):
             if path.is_file() and not path.is_symlink():
                 path.unlink()
+        for path in reversed(created_dirs):
+            path.rmdir()
         if isinstance(error, OSError):
             raise HarnessiaError(
                 f"{directory}: cannot attach Space directory: {error}"

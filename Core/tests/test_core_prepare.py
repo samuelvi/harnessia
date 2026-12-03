@@ -21,7 +21,7 @@ class CorePrepareTest(unittest.TestCase):
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.root = Path(self.temp.name).resolve()
-        self.source = self.root / "sources/example"
+        self.source = self.root / "repositories/example"
         write_skill(self.source / "skills/one", "one")
         write_skill(self.source / "skills/two", "two")
         self.write_definition(("skills/one",))
