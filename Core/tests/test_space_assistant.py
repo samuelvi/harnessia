@@ -36,6 +36,8 @@ class SpaceAssistantTest(unittest.TestCase):
         self.space.mkdir(parents=True)
         self.instance.repositories.mkdir()
         (self.core.directory / "SOUL.md").write_text("# Core soul\n")
+        (self.core.directory / "INSTRUCTIONS.md").write_text("# Core instructions\n")
+        (self.instance.directory / "SOUL.md").write_text("# Instance soul\n")
         (self.instance.directory / "INSTRUCTIONS.md").write_text(
             "# Instance instructions\n"
         )
@@ -72,6 +74,7 @@ class SpaceAssistantTest(unittest.TestCase):
         return executable
 
     def test_launches_curator_with_local_skill_index(self):
+        (self.space / "MEMORY.md").write_text("# Space memory\n")
         capture = self.root / "arguments.txt"
         executable = self.fake_opencode(
             'printf "%s\\n" "$@" > "$FAKE_CAPTURE"\nexit 0\n'
@@ -111,8 +114,16 @@ class SpaceAssistantTest(unittest.TestCase):
         self.assertIn("MCP", prompt)
         self.assertIn("mcp-inventory.json", prompt)
         self.assertIn("mcp-guide.md", prompt)
-        self.assertIn(str(self.instance.directory / "INSTRUCTIONS.md"), prompt)
-        self.assertNotIn(str(self.core.directory / "INSTRUCTIONS.md"), prompt)
+        expected_context = [
+            directory / name
+            for directory in (self.core.directory, self.instance.directory, self.space)
+            for name in ("SOUL.md", "INSTRUCTIONS.md")
+        ] + [self.space / "MEMORY.md"]
+        self.assertEqual(
+            [line[2:] for line in prompt.splitlines() if line.startswith("- ")],
+            [str(path) for path in expected_context],
+        )
+        self.assertIn("not a policy override", prompt)
         inventory = json.loads((result.catalog.parent / "mcp-inventory.json").read_text())
         self.assertEqual(inventory["servers"], [{"id": "playwright", "status": "connected"}])
 
@@ -156,7 +167,28 @@ class SpaceAssistantTest(unittest.TestCase):
                 require_tty=False,
             )
         prompt = run.call_args.args[0][-1]
-        self.assertNotIn("shared collaboration policy", prompt)
+        self.assertNotIn(str(self.instance.directory / "INSTRUCTIONS.md"), prompt)
+        self.assertIn(str(self.core.directory / "INSTRUCTIONS.md"), prompt)
+        self.assertIn(str(self.instance.directory / "SOUL.md"), prompt)
+        self.assertIn(str(self.space / "INSTRUCTIONS.md"), prompt)
+
+    def test_rejects_invalid_context_before_launch_or_artifact_writes(self):
+        for directory in (self.core.directory, self.instance.directory, self.space):
+            with self.subTest(directory=directory):
+                path = directory / "INSTRUCTIONS.md"
+                before = path.read_bytes()
+                path.unlink()
+                path.symlink_to("missing-context.md")
+                try:
+                    with patch("app.space_assistant.subprocess.run") as run:
+                        with self.assertRaisesRegex(HarnessiaError, "must be a maintained regular file"):
+                            configure_space(self.core, self.instance, "atlas",
+                                            executable="opencode", require_tty=False)
+                        run.assert_not_called()
+                    self.assertFalse((self.core.directory / ".harnessia").exists())
+                finally:
+                    path.unlink()
+                    path.write_bytes(before)
 
     def test_invalid_mcp_or_unrelated_fields_restore_definition_and_projections(self):
         prepare_instance(self.core, self.instance, "atlas")

@@ -13,4 +13,5 @@ The maintained references below are versioned. Local inputs, outputs and working
 - [ADR 0004: Maintained Space SOUL](adr/0004-maintained-space-soul.md)
 - [ADR 0005: Local assisted skill curation](adr/0005-local-assisted-skill-curation.md)
 - [ADR 0006: Purpose-specific MCP curation](adr/0006-purpose-specific-mcp-curation.md)
+- [ADR 0007: Layered context inheritance](adr/0007-layered-context-inheritance.md)
 - [Dated implementation and maintenance record](PROJECT.md)

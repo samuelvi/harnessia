@@ -2,6 +2,12 @@
 
 Status: initial implementation and operational acceptance completed on 2026-10-26. This file preserves dated Core delivery observations; the [README](../README.md), [current design](DESIGN.md), [Core Definition](core-definition.md) and [Space Definition](space-definition.md) references describe current behavior. Historical Instance and Consumer counts are acceptance measurements, not a current installation inventory. Instance-owned configuration and project evidence remain outside Core.
 
+## Layered SOUL and instruction inheritance — 2026-12-05
+
+Core now supplies maintained `SOUL.md` and `INSTRUCTIONS.md` as a pair, followed by the owning Instance's optional pair and the Space's required pair. Shared instructions define scoped overrides while retaining compatible inherited defaults; bounded memory remains supporting context. The worktree location convention moved from SOUL to instructions. The curator now validates and references the same ordered context as both client adapters. [ADR 0007](adr/0007-layered-context-inheritance.md) records the decision.
+
+`make verify` passed: 184 tests, 28 pinned Sources, Core and 18 registered Spaces. Both client projections were regenerated and their exact context order verified across all 24 local Spaces, including six unregistered Spaces. Preparation preserved 89 maintained context/Definition files and the registry; the unregistered Instance also passed its read-only check. Tests cover independently optional Instance files, invalid layer files, preservation of previous projections and maintained content, and curator context. These checks verify resolution and projection, not semantic compliance by a model.
+
 ## Source refresh and Metaswarm Space selections — 2026-12-03 (UTC)
 
 Of the 37 existing Git checkouts reviewed across Core and two local Instances, 18 advanced by fast-forward, 18 already matched their remote branches, and BMAD retained `61e01f82644c4bb533750cfa0d6d61ab61d2cc9b` because its remote history diverged. The two BMAD selections remain valid at that pin. The remote revision `6f79ae32` retains both IDs under `skills/core-tools/bmad-deep-recon` and `skills/method/bmad-agent-analyst`; those paths are for a future migration, not the current Definition.

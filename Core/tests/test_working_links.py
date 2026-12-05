@@ -19,6 +19,7 @@ class WorkingLinksTest(unittest.TestCase):
         self.core = CoreLayout.at(self.root / "core")
         self.core.directory.mkdir()
         (self.core.directory / "SOUL.md").write_text("# Core\n")
+        (self.core.directory / "INSTRUCTIONS.md").write_text("# Core instructions\n")
         (self.core.directory / "HARNESSIA.md").write_text(
             "---\nversion: 1\nskills: []\n---\n"
         )

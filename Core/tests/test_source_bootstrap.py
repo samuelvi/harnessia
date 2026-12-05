@@ -99,6 +99,7 @@ class SourceBootstrapTest(unittest.TestCase):
 
     def write_space(self) -> Path:
         (self.root / "SOUL.md").write_text("# Soul\n")
+        (self.root / "INSTRUCTIONS.md").write_text("# Core instructions\n")
         (self.root / "HARNESSIA.md").write_text(
             "---\nversion: 1\nskills:\n"
             "  - source: core/example\n"

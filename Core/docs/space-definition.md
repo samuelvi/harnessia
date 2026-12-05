@@ -38,7 +38,7 @@ Imported IDs must be unique. Valid custom skills under `capabilities/custom/skil
 
 The restricted `space-curator` agent uses the Space purpose and asks only for missing task, deliverable, technology, workflow and risk context. It shortlists skills from the index, reads only finalist `SKILL.md` bodies and follows the [MCP selection guide](mcp-guide.md). It proposes a minimal required set plus optional and rejected alternatives, including useful MCP servers not configured yet, with availability, usage triggers, authentication, cost and data/write risks. It must receive approval for the exact lists before editing. It cannot use shell, web, MCP tools or subagents, install or authenticate servers; OpenCode asks before every edit. MCP installation remains a separate approved maintenance operation.
 
-The opening prompt points to the owning Instance's `INSTRUCTIONS.md` when present. Curation follows the Instance and Space's selection rules, including applicable dependencies and user-invoked-only triggers. These rules do not change the schema or automatically inherit capabilities; an installed but deselected Source may still appear in the local catalog.
+Before launch, Harnessia validates the target Space's [effective context](#effective-space). The opening prompt lists absolute references to those same files in canonical order, including optional memory. Curation follows the inherited selection rules, including applicable dependencies and user-invoked-only triggers. These rules do not change the schema or automatically inherit capabilities; an installed but deselected Source may still appear in the local catalog.
 
 The assistant may change only `skills` and `mcp`; the Markdown body and every other frontmatter field must remain semantically unchanged. It does not prepare projections itself. Once OpenCode Mini exits with status zero, Harnessia validates the proposal and prepares both clients. No change is a successful cancellation and performs no preparation. A missing TTY or executable fails before launch. Interruption, non-zero exit, deletion, invalid Definition, invalid capability selection, a change outside `skills` and `mcp` or preparation failure restores the original `SPACE.md`; transactional projection generation preserves the previous client output.
 
@@ -65,9 +65,9 @@ A Space is an AI collaboration environment, separate from the projects it suppor
 | Path | Contract |
 | --- | --- |
 | `SPACE.md` | Maintained Definition and capability selection. |
-| `INSTRUCTIONS.md` | Maintained Space instructions, loaded after optional Instance instructions. |
+| `INSTRUCTIONS.md` | Required maintained regular file for Space operating rules and project-specific exceptions to inherited defaults. |
 | `SOUL.md` | Required maintained regular file for explicit durable preferences about Space-specific collaboration style and judgment. It may be empty. |
-| `MEMORY.md` | Optional maintained memory, limited to 32 KiB and loaded after instructions. |
+| `MEMORY.md` | Optional maintained memory, limited to 32 KiB and loaded after instructions as supporting context, not policy. |
 | `INDEX.md` | Optional local navigation. It is not active context or capability selection. |
 | `capabilities/custom/` | Optional local skills, agents and commands. |
 | `projects/` | Real directory for the Space's own work. Use one subdirectory per subproject, conversation or task; `default` may hold a sole project or shared material. |
@@ -80,7 +80,7 @@ A Space is an AI collaboration environment, separate from the projects it suppor
 
 `make space-attach INSTANCE=<id> SPACE=<space-id>` initializes and prepares an existing regular directory that has no `SPACE.md`. Existing content and regular maintained `SOUL.md` or `INSTRUCTIONS.md` files are preserved; only the absent maintained files are added. Symlinked or non-regular maintained paths fail before any write. Preparation failure removes only files created by the attachment and restores the directory's prior state.
 
-Core, Instance and Space SOUL files and Instance and Space `INSTRUCTIONS.md` files must be maintained regular files when required or present. A Space SOUL may start empty. Record only explicit durable user preferences about collaboration style and judgment, update it only at the user's explicit request and never infer preferences from ordinary conversation. `instance attach` atomically replaces a missing or symlinked Space SOUL with an empty regular file while preserving every existing regular Space SOUL.
+Core and Space require both `SOUL.md` and `INSTRUCTIONS.md`; each Instance file is independently optional. All must be maintained regular files when required or present: directories, symlinks and dangling links are invalid. Preparation preserves their content. A Space SOUL may start empty. Record only explicit durable user preferences about collaboration style and judgment, update it only at the user's explicit request and never infer preferences from ordinary conversation. `instance attach` atomically replaces a missing or symlinked Space SOUL with an empty regular file while preserving every existing regular Space SOUL.
 
 Optional `MEMORY.md` must be a maintained regular file. It cannot be symlinked, generated or external, and preparation never creates, summarizes or modifies it. Keep only verified durable facts, explicit decisions and the latest useful checkpoint; current code, tests and user direction take precedence. Replace stale entries and never store transcripts, secrets, credentials, personal data, absolute paths or speculation. Loading memory adds no MCP, process, network request or model call.
 
@@ -112,9 +112,17 @@ Each legacy root binding is optional. The managed Git ignore block covers `space
 
 ## Effective Space
 
-Preparation resolves one client-agnostic effective Space. Its active Markdown is ordered from lowest to highest priority: Core SOUL, optional Instance SOUL, Space SOUL, optional Instance instructions, Space instructions and optional Space memory. Client adapters consume the same ordered paths without changing maintained content.
+Preparation resolves one client-agnostic effective Space. Its maintained policy is ordered from general to specific:
 
-Later context specializes task and technical behavior. File order does not expand permissions or resolve semantic conflicts. Agents and clients remain responsible for following applicable instructions and runtime permissions.
+1. Core `SOUL.md`, then Core `INSTRUCTIONS.md`;
+2. owning Instance `SOUL.md`, then `INSTRUCTIONS.md`, each when present;
+3. Space `SOUL.md`, then Space `INSTRUCTIONS.md`.
+
+Optional Space `MEMORY.md` follows as supporting context without overriding policy. Client adapters consume the same ordered paths without copying, merging or rewriting maintained content.
+
+The shared [inheritance rules](../INSTRUCTIONS.md#inheritance-and-specialization) tell agents to apply more-specific rules over conflicting inherited rules within their scope, retaining all compatible defaults. Project-specific preferences and operating exceptions belong in the owning Space's files; in a multi-project Space, name their project scope. For example, an Instance can choose a default language and one Space can explicitly choose another without changing sibling Spaces. Local project folders and linked repositories do not add another automatic inheritance layer.
+
+The engine validates files and preserves their order; it does not interpret prose or prove an agent's conflict resolution. Instruction overrides do not expand runtime permissions or supersede higher-authority constraints.
 
 This inheritance is role-based, not a scan of every Markdown file. `INDEX.md` is navigation, `SPACE.md` is a Definition, and README or linked documentation is reference material. They never become active instructions merely because they exist at more than one level.
 

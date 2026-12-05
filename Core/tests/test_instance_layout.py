@@ -24,6 +24,7 @@ class InstanceLayoutTest(unittest.TestCase):
         self.space.mkdir()
 
         (self.core.directory / "SOUL.md").write_text("# Core soul\n")
+        (self.core.directory / "INSTRUCTIONS.md").write_text("# Core instructions\n")
         (self.instance.directory / "SOUL.md").write_text("# Instance soul\n")
         (self.instance.directory / "INSTRUCTIONS.md").write_text(
             "# Instance instructions\n"
@@ -73,9 +74,12 @@ skills:
             Path(
                 os.path.relpath(self.core.directory / "SOUL.md", self.space)
             ).as_posix(),
+            Path(
+                os.path.relpath(self.core.directory / "INSTRUCTIONS.md", self.space)
+            ).as_posix(),
             "../../SOUL.md",
-            "SOUL.md",
             "../../INSTRUCTIONS.md",
+            "SOUL.md",
             "INSTRUCTIONS.md",
             "MEMORY.md",
         ]
@@ -110,13 +114,104 @@ skills:
                         self.core.directory / "SOUL.md", self.space
                     )
                 ),
+                Path(
+                    os.path.relpath(
+                        self.core.directory / "INSTRUCTIONS.md", self.space
+                    )
+                ),
                 Path("../../SOUL.md"),
-                Path("SOUL.md"),
                 Path("../../INSTRUCTIONS.md"),
+                Path("SOUL.md"),
                 Path("INSTRUCTIONS.md"),
                 Path("MEMORY.md"),
             ),
         )
+
+    def test_instance_context_files_are_independently_optional(self):
+        combinations = ((), ("SOUL.md",), ("INSTRUCTIONS.md",), ("SOUL.md", "INSTRUCTIONS.md"))
+        for names in combinations:
+            with self.subTest(names=names):
+                for name in ("SOUL.md", "INSTRUCTIONS.md"):
+                    path = self.instance.directory / name
+                    path.unlink(missing_ok=True)
+                    if name in names:
+                        path.write_text(f"# Instance {name}\n")
+                prepare_instance(self.core, self.instance, "example-space")
+                config = json.loads(
+                    (self.space / "opencode.jsonc").read_text().split("\n", 1)[1]
+                )
+                expected = [
+                    os.path.relpath(self.core.directory / name, self.space)
+                    for name in ("SOUL.md", "INSTRUCTIONS.md")
+                ] + [f"../../{name}" for name in names] + ["SOUL.md", "INSTRUCTIONS.md"]
+                self.assertEqual(config["instructions"], expected)
+                self.assertEqual(
+                    (self.space / "CLAUDE.md").read_text().splitlines()[1:],
+                    [f"@{path}" for path in expected],
+                )
+
+    def test_invalid_layer_files_preserve_previous_projections(self):
+        prepare_instance(self.core, self.instance, "example-space")
+        projections = [self.space / "opencode.jsonc", self.space / "CLAUDE.md"]
+        before = [path.read_bytes() for path in projections]
+        layers = (
+            ("Core", self.core.directory),
+            ("Instance", self.instance.directory),
+            ("Space", self.space),
+        )
+        for label, directory in layers:
+            for name in ("SOUL.md", "INSTRUCTIONS.md"):
+                path = directory / name
+                content = path.read_bytes()
+                kinds = ("directory", "symlink", "broken-symlink")
+                if label != "Instance":
+                    kinds += ("missing",)
+                for kind in kinds:
+                    with self.subTest(layer=label, name=name, kind=kind):
+                        path.unlink()
+                        if kind == "directory":
+                            path.mkdir()
+                        elif kind == "symlink":
+                            path.symlink_to(self.space / "SPACE.md")
+                        elif kind == "broken-symlink":
+                            path.symlink_to("missing-context.md")
+                        try:
+                            with self.assertRaisesRegex(
+                                HarnessiaError,
+                                f"{label} {name} must be a maintained regular file",
+                            ):
+                                prepare_instance(self.core, self.instance, "example-space")
+                            self.assertEqual(
+                                [item.read_bytes() for item in projections], before
+                            )
+                        finally:
+                            if kind == "directory":
+                                path.rmdir()
+                            else:
+                                path.unlink(missing_ok=True)
+                            path.write_bytes(content)
+
+    def test_preparation_preserves_conflicting_maintained_context(self):
+        paths = []
+        for directory, language, check in (
+            (self.core.directory, "English", "make verify"),
+            (self.instance.directory, "Spanish", "make check"),
+            (self.space, "French", "make test"),
+        ):
+            soul = directory / "SOUL.md"
+            instructions = directory / "INSTRUCTIONS.md"
+            soul.write_text(f"# Preferences\nUse {language} in this scope.\n")
+            instructions.write_text(f"# Instructions\nValidate with `{check}` in this scope.\n")
+            paths.extend((soul, instructions))
+        memory = self.space / "MEMORY.md"
+        memory.write_text("# Supporting context\n")
+        paths.append(memory)
+        before = [path.read_bytes() for path in paths]
+
+        prepare_instance(self.core, self.instance, "example-space")
+        prepare_instance(self.core, self.instance, "example-space")
+
+        self.assertEqual([path.read_bytes() for path in paths], before)
 
     def test_cli_prepares_registered_instance(self):
         register_instance(self.core, "work", self.instance.directory)

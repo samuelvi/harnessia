@@ -25,6 +25,7 @@ class PrepareTest(unittest.TestCase):
         self.root = Path(self.temp.name).resolve() / "Core"
         self.root.mkdir()
         (self.root / "SOUL.md").write_text("# Soul\n")
+        (self.root / "INSTRUCTIONS.md").write_text("# Core instructions\n")
         self.core = CoreLayout.at(self.root)
         self.instance = InstanceLayout.at("work", self.root / "instance")
         self.space = self.instance.spaces / "example-space"
@@ -64,6 +65,7 @@ skills:
             (self.space / "CLAUDE.md").read_text().splitlines()[1:],
             [
                 "@../../../SOUL.md",
+                "@../../../INSTRUCTIONS.md",
                 "@SOUL.md",
                 "@INSTRUCTIONS.md",
             ],

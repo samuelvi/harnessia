@@ -9,7 +9,7 @@ import subprocess
 import sys
 from uuid import uuid4
 
-from .context import instance_instructions_path
+from .context import resolve_context_paths
 from .layout import CoreLayout, InstanceLayout
 from .mcp_inventory import read_mcp_inventory
 from .prepare import PrepareResult, prepare_instance
@@ -58,20 +58,19 @@ def _prompt(
     guide: Path,
     instance_id: str,
     space_id: str,
-    instance_instructions: Path | None,
+    context_paths: tuple[Path, ...],
 ) -> str:
-    policy = (
-        f"Read the shared collaboration policy at {instance_instructions}.\n"
-        if instance_instructions is not None
-        else ""
-    )
+    context = "\n".join(f"- {path}" for path in context_paths)
     return (
         f"Configure the skills and MCP selection for Harnessia Space {instance_id}/{space_id}.\n"
         f"The client-agnostic definition is {definition}.\n"
         f"The local candidate index is {catalog}.\n"
         f"The sanitized OpenCode MCP inventory is {inventory}.\n"
         f"The MCP recommendation guide is {guide}.\n"
-        f"{policy}"
+        "Read the target Space's inherited context in the listed order and apply "
+        "its specialization rules (Core, Instance, Space). Memory is supporting "
+        "context, not a policy override:\n"
+        f"{context}\n"
         "Recommend MCP servers by purpose, including useful servers not configured. "
         "Do not install or authenticate anything; separate recommendations from availability. "
         f"Use skills only from Core and Instance {instance_id}; do not search "
@@ -161,7 +160,10 @@ def configure_space(
             )
         before = definition_path.read_text()
         before_mode = stat.S_IMODE(definition_path.stat().st_mode)
-        instance_instructions = instance_instructions_path(instance)
+        context_paths = tuple(
+            (definition.directory / path).resolve()
+            for path in resolve_context_paths(definition)
+        )
     except OSError as error:
         raise HarnessiaError(f"cannot read Space Definition: {error}") from error
 
@@ -205,7 +207,7 @@ def configure_space(
             core.directory / "docs/mcp-guide.md",
             instance.id,
             space_id,
-            instance_instructions,
+            context_paths,
         ),
     )
     try:

@@ -45,10 +45,10 @@ _Avoid_: Alternate names, global Space Definition
 **Effective Core Context** — The client-agnostic validated Core skill inventory resolved from the Core Definition and its Sources.
 _Avoid_: OpenCode configuration, Claude plugin
 
-**Effective Space Context** — The ordered active Markdown and validated Capability inventories resolved for one Space. Markdown follows Core → Instance → Space priority within its defined role; later paths have higher priority.
+**Effective Space Context** — The ordered active Markdown and validated Capability inventories resolved for one Space. Each Core → Instance → Space layer supplies `SOUL.md` then `INSTRUCTIONS.md`; both Core and Space files are required and Instance files are independently optional. More-specific rules override conflicts within their scope. Optional memory follows as supporting context, not higher-priority policy.
 _Avoid_: Every Markdown file, Client Projection
 
-**Collaboration Contract** — Shared operational rules an Instance may keep in its own `INSTRUCTIONS.md` for its Spaces. It is instruction-level guidance, not runtime enforcement or permission expansion.
+**Collaboration Contract** — Operational rules maintained in `INSTRUCTIONS.md`: Core supplies shared defaults, and the owning Instance and Space specialize them. It is instruction-level guidance, not runtime enforcement or permission expansion.
 _Avoid_: Autonomous runtime, capability inheritance
 
 **Consumer** — Core or a Space when selecting Capabilities from Sources.
@@ -60,7 +60,7 @@ _Avoid_: Registration as a separate lifecycle operation
 **Client Projection** — Generated client-native configuration derived from an effective Core or Space context without copying or rewriting Capability content.
 _Avoid_: Adapter, compiled capability tree
 
-**Space SOUL** — The required maintained `SOUL.md` inside one Space. It may start empty and records only explicit durable user preferences about collaboration style and judgment; it is loaded after Core and optional Instance SOUL context.
+**Space SOUL** — The required maintained `SOUL.md` inside one Space. It may start empty and records only explicit durable user preferences about collaboration style and judgment; it is loaded after the complete Core and optional Instance layers.
 _Avoid_: Generated Core link, operating instructions, automatic learning
 
 **Space Memory** — The optional bounded `MEMORY.md` maintained inside one Space. It holds verified durable facts, decisions and one resumable checkpoint, not a transcript or document index.

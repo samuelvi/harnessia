@@ -155,7 +155,7 @@ Core's catalog includes all 15 Metaswarm skills. Maintenance sessions select 14 
 
 ## What a Space contains
 
-An Instance may keep its collaboration rules in its own `INSTRUCTIONS.md`. Only that Instance's Spaces inherit them. The curator reads those rules when present; skill and MCP selections still require exact approval. New Spaces start with empty selections until configured.
+Core supplies shared `SOUL.md` and `INSTRUCTIONS.md`. Each Instance may add either file for its own Spaces, and each Space maintains both files for local preferences and project-specific rules. The curator reads the target Space's inherited context; skill and MCP selections still require exact approval. New Spaces start with empty selections until configured.
 
 A Space lives at `<instance>/spaces/<space-id>/`. `SOUL.md` records durable collaboration preferences, `INSTRUCTIONS.md` defines operational rules and `SPACE.md` selects capabilities. Creating or attaching a Space creates two ordinary directories:
 
@@ -164,7 +164,9 @@ A Space lives at `<instance>/spaces/<space-id>/`. `SOUL.md` records durable coll
 
 **Upgrading an existing installation:** back up local configuration and links. From `Core/`, run `uv run --no-project --with 'PyYAML>=6,<7' python -m app.migrate_layout --instance /path/to/instance` to preview; repeat `--instance` for each owner, including unregistered ones. Run the same command with `--apply` to move the catalogs and links. Update local scripts and navigation to the printed paths, then run `make prepare-all` and `make verify`. Prepare unregistered Spaces using their local procedure.
 
-Harnessia resolves active context from lowest to highest priority: Core SOUL, optional Instance SOUL, Space SOUL, optional Instance instructions, Space instructions and optional Space memory. Core maintenance rules in `AGENTS.md` are not inherited by Spaces. Ordering does not enforce semantic conflict resolution or runtime permissions. A Space SOUL is a maintained regular file that may start empty; Harnessia never rewrites it, and an AI client should update it only when the user explicitly requests a durable preference.
+Harnessia loads `SOUL.md` then `INSTRUCTIONS.md` at each layer: **Core → Instance → Space**. More-specific rules override conflicting inherited rules within their scope; compatible defaults remain active. Optional Space memory follows as supporting context, not policy. Define project-specific exceptions in the owning Space, naming the project when necessary. Core maintenance rules in `AGENTS.md` are not inherited by Spaces. The engine validates and orders files but does not interpret prose or expand runtime permissions; see the [effective context contract](docs/space-definition.md#effective-space). A Space SOUL may start empty; Harnessia never rewrites it, and an AI client should update it only when the user explicitly requests a durable preference.
+
+After upgrading to layered instruction inheritance, run `make prepare-all` to add Core `INSTRUCTIONS.md` and the corrected order to existing projections; also prepare unregistered Spaces through their local procedure. Start a new client session to load the updated context.
 
 `INDEX.md`, `SPACE.md`, READMEs and documentation remain navigation, definitions or reference material; Harnessia does not activate every Markdown file as an instruction. Core runs the orchestration and generates client-relative paths, so Core and Instances may live in unrelated filesystem locations.
 

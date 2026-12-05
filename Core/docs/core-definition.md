@@ -4,6 +4,8 @@
 
 The maintained selection includes Caveman chat, Matt Pocock maintenance methods and 14 of Metaswarm's 15 skills. Core uses Matt's `handoff`; Metaswarm's version is available in the catalog. `AGENTS.md` governs Core maintenance; selecting skills neither installs their plugin dependencies nor authorizes the actions they describe.
 
+Core's maintained `SOUL.md` and `INSTRUCTIONS.md` supply collaboration preferences and shared operational defaults to every Space through [layered context inheritance](space-definition.md#effective-space). They are separate from `HARNESSIA.md` and capability selection. `AGENTS.md` specializes Core maintenance and is not inherited by Spaces.
+
 ## Handoff selection
 
 When a proposed Core or Space selection includes **both** `handoff` skills, ask which to use before saving the Definition. Offer these choices in order:

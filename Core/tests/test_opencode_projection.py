@@ -36,6 +36,7 @@ class ProjectionTest(unittest.TestCase):
         self.source = self.core.repositories / "example"
         write_skill(self.source / "skills/example-skill", "example-skill")
         (self.root / "SOUL.md").write_text("# Shared soul\n")
+        (self.root / "INSTRUCTIONS.md").write_text("# Shared instructions\n")
         (self.space / "SOUL.md").write_text("")
         (self.space / "INSTRUCTIONS.md").write_text("# Instructions\n")
         (self.space / "SPACE.md").write_text(
@@ -70,6 +71,7 @@ skills:
 
         self.assertEqual(config["instructions"], [
             "../../../SOUL.md",
+            "../../../INSTRUCTIONS.md",
             "SOUL.md",
             "INSTRUCTIONS.md",
         ])
@@ -92,18 +94,19 @@ skills:
             config["instructions"],
             [
                 "../../../SOUL.md",
+                "../../../INSTRUCTIONS.md",
                 "SOUL.md",
                 "INSTRUCTIONS.md",
                 "MEMORY.md",
             ],
         )
 
-    def test_ignores_legacy_core_instructions(self):
-        (self.root / "INSTRUCTIONS.md").write_text("# Legacy Core instructions\n")
-        self.assertEqual(
-            self.effective_space().context_paths,
-            (Path("../../../SOUL.md"), Path("SOUL.md"), Path("INSTRUCTIONS.md")),
-        )
+    def test_requires_core_instructions(self):
+        (self.root / "INSTRUCTIONS.md").unlink()
+        with self.assertRaisesRegex(
+            HarnessiaError, "Core INSTRUCTIONS.md must be a maintained regular file"
+        ):
+            self.effective_space()
 
     def test_rejects_symlinked_instance_instructions(self):
         outside = self.external / "instructions.md"
@@ -137,7 +140,7 @@ skills:
         (self.space / "INSTRUCTIONS.md").unlink()
         definition = load_instance_space(self.core, self.instance, "example-space")
 
-        with self.assertRaisesRegex(HarnessiaError, "INSTRUCTIONS.md is required"):
+        with self.assertRaisesRegex(HarnessiaError, "Space INSTRUCTIONS.md must be a maintained regular file"):
             resolve_context_paths(definition)
 
     def test_allows_only_selected_mcp_servers(self):
