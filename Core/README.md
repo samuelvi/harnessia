@@ -151,6 +151,8 @@ Pinned Core Sources also include Docker's `docker-skills` and Microsoft's `micro
 
 Google Chrome's `googlechrome-modern-web-guidance` Source provides `skills/modern-web-guidance` for modern HTML, CSS, browser APIs, accessibility and compatibility. Consumers select it independently. Its local guides follow the Source pin; its npm CLI does not, and downloading or executing a reviewed runtime requires separate approval.
 
+The `btseee-clean-code-skills` Source provides [`skills/clean-code`](https://github.com/btseee/clean-code-skills/blob/49b1354be3ec9d0158c99b1c1c9bc1f833133640/skills/clean-code/SKILL.md) for reviewing names, responsibilities and dependencies between layers using Clean Code, SOLID and Clean Architecture.
+
 Core's catalog includes all 15 Metaswarm skills. Maintenance sessions select 14 alongside Matt Pocock's `handoff`. If a proposed selection includes both versions of `handoff`, [choose one](docs/core-definition.md#handoff-selection); Matt's is the default.
 
 ## What a Space contains

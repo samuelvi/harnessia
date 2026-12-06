@@ -151,6 +151,8 @@ Los Sources fijados de Core también incluyen `docker-skills`, de Docker, y `mic
 
 El Source `googlechrome-modern-web-guidance`, de Google Chrome, proporciona `skills/modern-web-guidance` para HTML, CSS, APIs del navegador, accesibilidad y compatibilidad modernos. Cada Consumer lo selecciona de forma independiente. Sus guías locales siguen la revisión fijada del Source; su CLI npm no, y descargar o ejecutar un runtime revisado requiere aprobación separada.
 
+El Source `btseee-clean-code-skills` aporta [`skills/clean-code`](https://github.com/btseee/clean-code-skills/blob/49b1354be3ec9d0158c99b1c1c9bc1f833133640/skills/clean-code/SKILL.md) para revisar nombres, responsabilidades y dependencias entre capas con criterios de Clean Code, SOLID y Clean Architecture.
+
 El catálogo de Core incluye las 15 skills de Metaswarm. Las sesiones de mantenimiento seleccionan 14 junto con el `handoff` de Matt Pocock. Si una propuesta incluye ambas versiones de `handoff`, [se elige una](docs/core-definition.md#handoff-selection); la de Matt es la opción por defecto.
 
 ## Qué contiene un Space

@@ -16,6 +16,10 @@ repositories:
   url: https://github.com/bmad-code-org/BMAD-METHOD.git
   branch: main
   revision: 61e01f82644c4bb533750cfa0d6d61ab61d2cc9b
+- id: btseee-clean-code-skills
+  url: https://github.com/btseee/clean-code-skills.git
+  branch: main
+  revision: 49b1354be3ec9d0158c99b1c1c9bc1f833133640
 - id: caveman
   url: https://github.com/JuliusBrussee/caveman.git
   branch: main
