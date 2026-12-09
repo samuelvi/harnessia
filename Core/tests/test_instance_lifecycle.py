@@ -32,6 +32,7 @@ class InstanceLifecycleTest(unittest.TestCase):
             (target / "REPOSITORIES.yaml").read_text(), "version: 2\nrepositories: []\n"
         )
         self.assertIn("repositories/", (target / ".gitignore").read_text())
+        self.assertIn("spaces/*/AGENTS.md", (target / ".gitignore").read_text())
         self.assertNotIn("spaces/*/SOUL.md", (target / ".gitignore").read_text())
         self.assertEqual(registered_instance(self.core, "client").path, target)
         self.assertFalse((target / ".harnessia").exists())

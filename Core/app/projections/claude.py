@@ -38,7 +38,8 @@ def _write_text(target: Path, content: str) -> None:
 
 
 def render_claude_instructions(space: EffectiveSpace) -> str:
-    imports = "\n".join(f"@{path.as_posix()}" for path in space.context_paths)
+    paths = (path.as_posix().replace(" ", "\\ ") for path in space.context_paths)
+    imports = "\n".join(f"@{path}" for path in paths)
     return f"{CLAUDE_MARKER}\n{imports}\n"
 
 

@@ -23,6 +23,7 @@ spaces/*/resources/
 
 # Generated client projections
 spaces/*/opencode.jsonc
+spaces/*/AGENTS.md
 spaces/*/CLAUDE.md
 spaces/*/.claude/
 spaces/*/.opencode/

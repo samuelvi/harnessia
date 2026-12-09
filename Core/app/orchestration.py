@@ -4,6 +4,7 @@ from pathlib import Path
 from .effective import resolve_effective_core, resolve_effective_space
 from .instances import consumer_instance_layouts
 from .layout import CoreLayout, InstanceLayout
+from .projections.agents_md import build_agents_md_plan
 from .projections.base import ProjectionPlan, validate_projection_plans
 from .projections.claude import build_claude_plan, build_core_claude_plan
 from .projections.opencode import build_opencode_plan, build_core_opencode_plan
@@ -66,7 +67,11 @@ def build_space_consumer(core: CoreLayout, location: SpaceLocation) -> ConsumerP
     return ConsumerPlan(
         consumer=location.consumer,
         definition=effective.definition.directory / "SPACE.md",
-        projections=(build_opencode_plan(effective), build_claude_plan(effective)),
+        projections=(
+            build_agents_md_plan(effective),
+            build_opencode_plan(effective),
+            build_claude_plan(effective),
+        ),
         skill_ids=effective.skills.ids,
         agent_ids=effective.agents.ids,
         command_ids=effective.commands.ids,

@@ -74,6 +74,7 @@ A Space is an AI collaboration environment, separate from the projects it suppor
 | `docs/` | Optional local documentation. Its layout is a local convention, not an engine requirement. |
 | `resources/<name>` | Symbolic links to external directories, using the target basename or the owning Instance's configured alias. |
 | Legacy root working links | `project`, `documentation` and the owning Instance's declared names remain supported for gradual migration. |
+| `AGENTS.md` | Generated [portable instruction index](#portable-agent-instructions) for this Space. |
 | `opencode.jsonc`, `CLAUDE.md`, `.opencode/`, `.claude/` | Generated Client Projections; do not edit. |
 
 `make space-create INSTANCE=<id> SPACE=<space-id>` creates this minimum maintained structure inside an available registered Instance: a version 2 `SPACE.md` with an empty skill selection, an empty `SOUL.md` and a minimal `INSTRUCTIONS.md`. It then validates and prepares the new Space. The target must not exist; Harnessia never merges with or overwrites an existing path. A creation or preparation failure removes the newly created scaffold and leaves no partial Space.
@@ -128,6 +129,12 @@ The shared [inheritance rules](../INSTRUCTIONS.md#inheritance-and-specialization
 The engine validates files and preserves their order; it does not interpret prose or prove an agent's conflict resolution. Instruction overrides do not expand runtime permissions or supersede higher-authority constraints.
 
 This inheritance is role-based, not a scan of every Markdown file. `INDEX.md` is navigation, `SPACE.md` is a Definition, and README or linked documentation is reference material. They never become active instructions merely because they exist at more than one level.
+
+### Portable agent instructions
+
+Preparation writes an [AGENTS.md](https://agents.md/) at the Space root. Its ordinary Markdown links ask the agent to read the effective files in order, unless its client already loaded them. Links resolve relative to the Space; the client needs read access to their targets. The index never copies policy or memory, so edits to a referenced file do not require regeneration. Prepare again when the set or locations of the files change.
+
+This index shares instructions, not client capabilities or permissions. [OpenCode](https://opencode.ai/docs/rules) also loads the files through its `instructions` array. [Claude Code](https://code.claude.com/docs/en/memory#agents-md) reads `AGENTS.md` directly from v2.1.277, but by default a `CLAUDE.md` or `CLAUDE.local.md` in the working directory or an ancestor takes precedence. Harnessia supports v2.1.220 and keeps native `@` imports in `CLAUDE.md`: importing only the Markdown index would not preload its link targets.
 
 ## OpenCode projection
 

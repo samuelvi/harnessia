@@ -236,6 +236,30 @@ skills:
         self.assertEqual(projection.read_text(), previous)
         self.assertEqual((self.space / "CLAUDE.md").read_text(), "manual\n")
 
+    def test_unowned_agents_md_blocks_prepare_before_other_outputs(self):
+        target = self.space / "AGENTS.md"
+        manual = self.root / "manual.md"
+        manual.write_bytes(b"manual\xff")
+        for kind in ("file", "directory", "symlink", "dangling"):
+            with self.subTest(kind=kind):
+                if kind == "file":
+                    target.write_bytes(manual.read_bytes())
+                elif kind == "directory":
+                    target.mkdir()
+                else:
+                    target.symlink_to(manual if kind == "symlink" else "missing")
+                with self.assertRaisesRegex(HarnessiaError, "AGENTS.md.*not managed"):
+                    prepare_instance(self.core, self.instance, "example-space")
+                self.assertFalse((self.space / "opencode.jsonc").exists())
+                if kind == "file":
+                    self.assertEqual(target.read_bytes(), manual.read_bytes())
+                elif kind in ("symlink", "dangling"):
+                    self.assertTrue(target.is_symlink())
+                if kind == "directory":
+                    target.rmdir()
+                else:
+                    target.unlink()
+
     def test_agent_write_failure_restores_previous_config(self):
         projection = self.space / "opencode.jsonc"
         previous = GENERATED_MARKER + '\n{"previous": true}\n'
@@ -276,6 +300,9 @@ skills:
         previous_projection = projection.read_bytes()
         claude = self.space / "CLAUDE.md"
         previous_claude = claude.read_bytes()
+        portable = self.space / "AGENTS.md"
+        previous_portable = portable.read_bytes()
+        (self.space / "MEMORY.md").write_text("New supporting context\n")
 
         (agent_source / "new-agent.md").write_text(
             "---\ndescription: New agent\nmode: subagent\n---\n\nNew.\n"
@@ -295,6 +322,7 @@ skills:
 
         self.assertEqual(projection.read_bytes(), previous_projection)
         self.assertEqual(claude.read_bytes(), previous_claude)
+        self.assertEqual(portable.read_bytes(), previous_portable)
         agents = self.space / ".opencode/agents"
         commands = self.space / ".opencode/commands"
         self.assertTrue((agents / "old-agent.md").is_symlink())

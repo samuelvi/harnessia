@@ -60,6 +60,7 @@ skills:
         self.assertEqual(result.spaces[0].skills, 1)
         self.assertFalse((self.space / "opencode.jsonc").exists())
         self.assertFalse((self.space / "CLAUDE.md").exists())
+        self.assertFalse((self.space / "AGENTS.md").exists())
 
     def test_all_check_includes_registered_instance_without_writing(self):
         register_instance(self.core, "client", self.instance.directory)

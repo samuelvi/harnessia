@@ -2,7 +2,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import os
+import re
 import unittest
+from urllib.parse import unquote
 
 from app.__main__ import main
 from app.effective import resolve_effective_space
@@ -65,6 +67,10 @@ skills:
 
     def test_prepares_external_instance_with_ordered_context(self):
         (self.space / "MEMORY.md").write_text("# Space memory\n")
+        # A Markdown destination must resolve even for non-URL-safe checkout names.
+        moved = self.core.directory.with_name("Core (#1)")
+        self.core.directory.rename(moved)
+        self.core = CoreLayout.at(moved)
 
         result = prepare_instance(self.core, self.instance, "example-space")
 
@@ -85,12 +91,19 @@ skills:
         ]
         self.assertEqual(
             (self.space / "CLAUDE.md").read_text().splitlines()[1:],
-            [f"@{path}" for path in expected_context],
+            ["@" + path.replace(" ", "\\ ") for path in expected_context],
         )
         config = json.loads(
             "\n".join((self.space / "opencode.jsonc").read_text().splitlines()[1:])
         )
         self.assertEqual(config["instructions"], expected_context)
+        agents = self.space / "AGENTS.md"
+        self.assertIn(agents, result.projections)
+        document = agents.read_text()
+        links = re.findall(r"\[[^]]+\]\(([^)\s]+)\)", document)
+        self.assertEqual([unquote(link) for link in links], expected_context)
+        self.assertIn("supporting context", document.split("[MEMORY.md]")[1])
+        self.assertNotIn("# Space memory", document)
         self.assertEqual(len(config["skills"]), 1)
         self.assertEqual(
             (self.space / config["skills"][0]).resolve(),
@@ -152,7 +165,7 @@ skills:
 
     def test_invalid_layer_files_preserve_previous_projections(self):
         prepare_instance(self.core, self.instance, "example-space")
-        projections = [self.space / "opencode.jsonc", self.space / "CLAUDE.md"]
+        projections = [self.space / name for name in ("opencode.jsonc", "CLAUDE.md", "AGENTS.md")]
         before = [path.read_bytes() for path in projections]
         layers = (
             ("Core", self.core.directory),
@@ -245,6 +258,7 @@ skills:
         )
         self.assertTrue((space / "opencode.jsonc").is_file())
         self.assertTrue((space / "CLAUDE.md").is_file())
+        self.assertTrue((space / "AGENTS.md").is_file())
 
     def test_cli_refuses_to_overwrite_existing_space_path(self):
         register_instance(self.core, "Work", self.instance.directory)
@@ -288,6 +302,7 @@ skills:
         )
         self.assertTrue((space / "opencode.jsonc").is_file())
         self.assertTrue((space / "CLAUDE.md").is_file())
+        self.assertTrue((space / "AGENTS.md").is_file())
 
     def test_cli_attach_rolls_back_only_new_space_files_on_failure(self):
         register_instance(self.core, "Work", self.instance.directory)
