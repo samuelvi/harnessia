@@ -22,20 +22,40 @@ class WorkingLink:
 class LinkPolicy:
     root_names: tuple[str, ...]
     aliases: dict[str, Path]
+    aliases_by_space: dict[str, dict[str, Path]]
 
-    def resource_name(self, target: Path) -> str:
-        for name, directory in self.aliases.items():
+    def resource_name(self, target: Path, space_id: str) -> str:
+        aliases = self.aliases_by_space.get(space_id, self.aliases)
+        for name, directory in aliases.items():
             if target == directory:
                 return name
-        if target.name in self.aliases:
+        if target.name in aliases:
             raise HarnessiaError(f"{target}: resource name '{target.name}' is reserved for another target")
         return target.name
+
+
+def _aliases(raw: object, manifest: Path, field: str) -> dict[str, Path]:
+    if not isinstance(raw, dict):
+        raise HarnessiaError(f"{manifest}: {field} must map names to absolute target paths")
+    targets = {}
+    for name, path in raw.items():
+        if not isinstance(name, str) or not PORTABLE_ID.fullmatch(name):
+            raise HarnessiaError(f"{manifest}: resource alias must be a lowercase portable ID")
+        if not isinstance(path, str) or "\0" in path or "\n" in path or not Path(path).is_absolute():
+            raise HarnessiaError(f"{manifest}: resource alias '{name}' requires an absolute target path")
+        targets[name] = Path(path)
+    return targets
+
+
+def _unique_targets(targets: dict[str, Path], manifest: Path) -> None:
+    if len(set(targets.values())) != len(targets):
+        raise HarnessiaError(f"{manifest}: multiple resource aliases for the same target")
 
 
 def load_link_policy(instance: InstanceLayout) -> LinkPolicy:
     manifest = instance.directory / MANIFEST_NAME
     if not manifest.exists() and not manifest.is_symlink():
-        return LinkPolicy(DEFAULT_WORKING_LINKS, {})
+        return LinkPolicy(DEFAULT_WORKING_LINKS, {}, {})
     if manifest.is_symlink() or not manifest.is_file():
         raise HarnessiaError(f"{manifest}: working link manifest must be a regular file")
     try:
@@ -43,8 +63,9 @@ def load_link_policy(instance: InstanceLayout) -> LinkPolicy:
     except (OSError, UnicodeError, yaml.YAMLError) as error:
         raise HarnessiaError(f"{manifest}: cannot read working link manifest: {error}") from error
     required = {"version", "names"}
-    if not isinstance(data, dict) or not required <= data.keys() <= required | {"resource_aliases"}:
-        raise HarnessiaError(f"{manifest}: expected version, names and optional resource_aliases")
+    optional = {"resource_aliases", "space_resource_aliases"}
+    if not isinstance(data, dict) or not required <= data.keys() <= required | optional:
+        raise HarnessiaError(f"{manifest}: expected version, names and optional resource_aliases or space_resource_aliases")
     if type(data["version"]) is not int or data["version"] != 1:
         raise HarnessiaError(f"{manifest}: version must be the integer 1")
     if not isinstance(data["names"], list):
@@ -57,20 +78,19 @@ def load_link_policy(instance: InstanceLayout) -> LinkPolicy:
         if name in RESERVED_NAMES or name in names:
             raise HarnessiaError(f"{manifest}: duplicate or reserved working link name '{name}'")
         names.append(name)
-    aliases = data.get("resource_aliases", {})
-    if not isinstance(aliases, dict):
-        raise HarnessiaError(f"{manifest}: resource_aliases must map names to absolute target paths")
-    targets = {}
-    for name, raw in aliases.items():
-        if not isinstance(name, str) or not PORTABLE_ID.fullmatch(name):
-            raise HarnessiaError(f"{manifest}: resource alias must be a lowercase portable ID")
-        if not isinstance(raw, str) or "\0" in raw or "\n" in raw or not Path(raw).is_absolute():
-            raise HarnessiaError(f"{manifest}: resource alias '{name}' requires an absolute target path")
-        target = Path(raw)
-        if target in targets.values():
-            raise HarnessiaError(f"{manifest}: multiple resource aliases for '{target}'")
-        targets[name] = target
-    return LinkPolicy(tuple(names), targets)
+    aliases = _aliases(data.get("resource_aliases", {}), manifest, "resource_aliases")
+    _unique_targets(aliases, manifest)
+    scoped = data.get("space_resource_aliases", {})
+    if not isinstance(scoped, dict):
+        raise HarnessiaError(f"{manifest}: space_resource_aliases must map Space IDs to alias maps")
+    aliases_by_space = {}
+    for space_id, raw in scoped.items():
+        if not isinstance(space_id, str) or not PORTABLE_ID.fullmatch(space_id):
+            raise HarnessiaError(f"{manifest}: expected a lowercase portable Space ID")
+        effective = aliases | _aliases(raw, manifest, f"space_resource_aliases.{space_id}")
+        _unique_targets(effective, manifest)
+        aliases_by_space[space_id] = effective
+    return LinkPolicy(tuple(names), aliases, aliases_by_space)
 
 
 def load_working_link_names(instance: InstanceLayout) -> tuple[str, ...]:
@@ -122,7 +142,7 @@ def resolve_working_links(definition: SpaceDefinition) -> tuple[WorkingLink, ...
             if link.name == ".DS_Store" and link.is_file() and not link.is_symlink():
                 continue
             binding = _resolve_link(link, space)
-            expected = policy.resource_name(binding.target)
+            expected = policy.resource_name(binding.target, definition.id)
             if link.name != expected:
                 raise HarnessiaError(f"{link}: resource name must match target directory or configured alias '{expected}'")
             links.append(binding)

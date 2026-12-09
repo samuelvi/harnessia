@@ -117,7 +117,7 @@ def migrate(core: Path, instances: list[Path], *, apply: bool = False) -> list[s
                     if target.is_relative_to(old):
                         target = new / target.relative_to(old)
                         break
-                dst = resources / policy.resource_name(target)
+                dst = resources / policy.resource_name(target, space.name)
                 if not target.name or dst.name == ".DS_Store":
                     raise HarnessiaError(f"{path}: target has no usable resource name")
                 key = unicodedata.normalize("NFC", dst.name).casefold()

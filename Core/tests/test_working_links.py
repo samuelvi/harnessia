@@ -118,6 +118,28 @@ class WorkingLinksTest(unittest.TestCase):
             with self.assertRaisesRegex(HarnessiaError, "must match"):
                 resolve_working_links(definition)
 
+    def test_space_can_rebind_an_alias_without_changing_its_siblings(self):
+        owner = self.instance("Example")
+        export, repo = self.root / "manuals/export", self.root / "code/handbook"
+        for target in (export, repo):
+            target.mkdir(parents=True)
+        (owner.directory / "WORKING_LINKS.yaml").write_text(
+            f"version: 1\nnames: []\nresource_aliases:\n  handbook: {export}\n"
+            f"space_resource_aliases:\n  maintenance:\n    handbook: {repo}\n"
+        )
+        for name, expected, wrong in (("maintenance", repo, export), ("reader", export, repo)):
+            with self.subTest(space=name):
+                space = create_space(self.core, owner, name).directory
+                link = space / "resources/handbook"
+                link.symlink_to(expected)
+                prepare_instance(self.core, owner, name)
+                settings = json.loads((space / ".claude/settings.json").read_text())
+                self.assertEqual(settings["claudeMdExcludes"], [f"{link}/**", f"{expected}/**"])
+                link.unlink()
+                link.symlink_to(wrong)
+                with self.assertRaises(HarnessiaError):
+                    prepare_instance(self.core, owner, name)
+
     def test_resources_container_must_be_regular_and_empty_container_is_valid(self):
         instance = self.instance("Example")
         space = create_space(self.core, instance, "atlas").directory
@@ -185,6 +207,11 @@ class WorkingLinksTest(unittest.TestCase):
             "version: 1\nnames: [../outside]\n",
             "version: 1\nnames: ['a*']\n",
             "version: 1\nnames: []\nextra: true\n",
+            "version: 1\nnames: []\nspace_resource_aliases: []\n",
+            "version: 1\nnames: []\nspace_resource_aliases: {'../bad': {}}\n",
+            "version: 1\nnames: []\nspace_resource_aliases: {atlas: {a: relative}}\n",
+            "version: 1\nnames: []\nresource_aliases: {a: /one}\n"
+            "space_resource_aliases: {atlas: {b: /one}}\n",
         ):
             with self.subTest(content=content):
                 manifest.write_text(content)

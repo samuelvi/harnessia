@@ -102,11 +102,14 @@ names:
   - application
 resource_aliases:
   handbook: /external/manuals/export
+space_resource_aliases:
+  maintenance:
+    handbook: /external/code/handbook
 ```
 
 `version` and `names` are required. In `names`, list unique lowercase IDs made from letters, digits and single hyphens. Do not repeat `project` or `documentation` or use the reserved paths `capabilities`, `docs`, `work`, `projects`, `resources` or `sources`.
 
-Optional `resource_aliases` maps a lowercase ID to one exact, resolved absolute directory path. In the example every Space in this Instance uses `resources/handbook` when linking to `/external/manuals/export`. Other directories named `export` still use `resources/export`. A declaration neither creates a link nor requires one.
+Optional `resource_aliases` binds a lowercase resource name to an exact, resolved absolute directory for the Instance. Optional `space_resource_aliases` adds or overrides individual bindings for a named Space. In the example, `resources/handbook` must point to `/external/code/handbook` in `maintenance` and to `/external/manuals/export` in every other Space. Each target may have only one effective alias per Space. A declaration neither creates a link nor requires one.
 
 Each legacy root binding is optional. The managed Git ignore block covers `spaces/*/resources/` and legacy root names. Reattach an already registered Instance to refresh that block after changing the legacy manifest.
 

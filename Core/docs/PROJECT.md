@@ -2,6 +2,10 @@
 
 Status: initial implementation and operational acceptance completed on 2026-10-26. This file preserves dated Core delivery observations; the [README](../README.md), [current design](DESIGN.md), [Core Definition](core-definition.md) and [Space Definition](space-definition.md) references describe current behavior. Historical Instance and Consumer counts are acceptance measurements, not a current installation inventory. Instance-owned configuration and project evidence remain outside Core.
 
+## Space-specific resource aliases — 2026-12-07
+
+The Instance working-link manifest now supports a [per-Space alias](space-definition.md#working-links). Preparation and layout migration use the same naming policy. All 185 Core tests passed, including a regression that rejects swapped targets in two sibling Spaces. Both client projections were prepared for the new Space; seven existing links to the document export still resolved correctly. The Instance-wide check reported the same unrelated broken resource link before and after the change.
+
 ## Layered SOUL and instruction inheritance — 2026-12-05
 
 Core now supplies maintained `SOUL.md` and `INSTRUCTIONS.md` as a pair, followed by the owning Instance's optional pair and the Space's required pair. Shared instructions define scoped overrides while retaining compatible inherited defaults; bounded memory remains supporting context. The worktree location convention moved from SOUL to instructions. The curator now validates and references the same ordered context as both client adapters. [ADR 0007](adr/0007-layered-context-inheritance.md) records the decision.

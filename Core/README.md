@@ -161,7 +161,7 @@ Core supplies shared `SOUL.md` and `INSTRUCTIONS.md`. Each Instance may add eith
 
 A Space lives at `<instance>/spaces/<space-id>/`. `SOUL.md` records durable collaboration preferences, `INSTRUCTIONS.md` defines operational rules and `SPACE.md` selects capabilities. Creating or attaching a Space creates two ordinary directories:
 
-- `resources/` holds [symbolic links](docs/space-definition.md#working-links) to external projects and documentation. Use the exact target directory name (`resources/ClientAPI → /external/ClientAPI`) unless the owning Instance defines an alias for that target.
+- `resources/` holds [symbolic links](docs/space-definition.md#working-links) to external projects and documentation. Use the exact target directory name (`resources/ClientAPI → /external/ClientAPI`) unless the owning Instance defines an alias. An alias can apply to the whole Instance or to one Space.
 - `projects/` holds the Space's own work: one subdirectory per initiative, conversation or task. A local project may keep original inputs, drafts and outputs under `docs/{sources,wip,deliverables}/`; `projects/default/` can hold a sole project or shared material.
 
 **Upgrading an existing installation:** back up local configuration and links. From `Core/`, run `uv run --no-project --with 'PyYAML>=6,<7' python -m app.migrate_layout --instance /path/to/instance` to preview; repeat `--instance` for each owner, including unregistered ones. Run the same command with `--apply` to move the catalogs and links. Update local scripts and navigation to the printed paths, then run `make prepare-all` and `make verify`. Prepare unregistered Spaces using their local procedure.
